@@ -48,18 +48,13 @@ export const ALL_MODELS = [
   { id: "gemini-3-flash-preview",   provider: "google" },
   { id: "gemini-2.5-pro",           provider: "google" },
   { id: "gemini-2.5-flash",         provider: "google" },
-  // OpenRouter (xAI / Meta / DeepSeek / Mistral / Qwen / Microsoft / Zhipu)
-  { id: "x-ai/grok-4.2",              provider: "openrouter" },
-  { id: "x-ai/grok-3",                provider: "openrouter" },
-  { id: "x-ai/grok-3-mini",           provider: "openrouter" },
-  { id: "zhipu-ai/glm-5",             provider: "openrouter" },
-  { id: "meta-llama/llama-4-maverick", provider: "openrouter" },
-  { id: "meta-llama/llama-4-scout",    provider: "openrouter" },
-  { id: "deepseek/deepseek-chat",      provider: "openrouter" },
-  { id: "deepseek/deepseek-r1",        provider: "openrouter" },
-  { id: "mistralai/mistral-large",     provider: "openrouter" },
-  { id: "qwen/qwen-2.5-72b-instruct",  provider: "openrouter" },
-  { id: "microsoft/phi-4",             provider: "openrouter" },
+  // OpenRouter
+  { id: "x-ai/grok-4.20",                    provider: "openrouter" },
+  { id: "anthropic/claude-opus-4.6",          provider: "openrouter" },
+  { id: "anthropic/claude-sonnet-4.6",        provider: "openrouter" },
+  { id: "z-ai/glm-5",                        provider: "openrouter" },
+  { id: "google/gemini-3-pro-image-preview",  provider: "openrouter" },
+  { id: "anthropic/claude-haiku-4.5",         provider: "openrouter" },
 ];
 
 // ─── Model Routing ────────────────────────────────────────────────────────────

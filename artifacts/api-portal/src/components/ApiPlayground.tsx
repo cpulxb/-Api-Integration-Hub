@@ -19,17 +19,12 @@ const MODEL_GROUPS = [
   {
     label: "OpenRouter",
     models: [
-      "x-ai/grok-4.2",
-      "x-ai/grok-3",
-      "x-ai/grok-3-mini",
-      "zhipu-ai/glm-5",
-      "meta-llama/llama-4-maverick",
-      "meta-llama/llama-4-scout",
-      "deepseek/deepseek-chat",
-      "deepseek/deepseek-r1",
-      "mistralai/mistral-large",
-      "qwen/qwen-2.5-72b-instruct",
-      "microsoft/phi-4",
+      "x-ai/grok-4.20",
+      "anthropic/claude-opus-4.6",
+      "anthropic/claude-sonnet-4.6",
+      "z-ai/glm-5",
+      "google/gemini-3-pro-image-preview",
+      "anthropic/claude-haiku-4.5",
     ],
   },
 ];
