@@ -1,0 +1,209 @@
+import { useState, useRef } from "react";
+import { Send, Eye, EyeOff, Zap } from "lucide-react";
+import { useApp } from "../contexts/AppContext";
+import { useInView } from "../hooks/useInView";
+import { ALL_MODELS } from "../constants/models";
+
+export function ApiPlayground() {
+  const { t, apiKey, setApiKey } = useApp();
+  const { ref, inView } = useInView();
+
+  const [showKey, setShowKey] = useState(false);
+  const [model, setModel] = useState(ALL_MODELS[0]);
+  const [message, setMessage] = useState("");
+  const [response, setResponse] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [elapsed, setElapsed] = useState<number | null>(null);
+  const [tokens, setTokens] = useState<{ input: number; output: number } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const handleSend = async () => {
+    if (!apiKey || !message.trim()) return;
+    setLoading(true);
+    setResponse("");
+    setElapsed(null);
+    setTokens(null);
+    const start = Date.now();
+
+    abortRef.current = new AbortController();
+
+    try {
+      const res = await fetch("/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "user", content: message }],
+          stream: true,
+        }),
+        signal: abortRef.current.signal,
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: { message: res.statusText } }));
+        setResponse(`${t.playground.errorPrefix}${err?.error?.message ?? res.statusText}`);
+        return;
+      }
+
+      const reader = res.body?.getReader();
+      const decoder = new TextDecoder();
+      let inputTok = 0;
+      let outputTok = 0;
+      let fullText = "";
+
+      while (reader) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const text = decoder.decode(value);
+        const lines = text.split("\n");
+        for (const line of lines) {
+          if (!line.startsWith("data: ") || line === "data: [DONE]") continue;
+          try {
+            const data = JSON.parse(line.slice(6));
+            const content = data.choices?.[0]?.delta?.content;
+            if (content) {
+              fullText += content;
+              setResponse(fullText);
+              outputTok++;
+            }
+            if (data.usage) {
+              inputTok = data.usage.prompt_tokens ?? 0;
+              outputTok = data.usage.completion_tokens ?? outputTok;
+            }
+          } catch { /* ignore partial json */ }
+        }
+      }
+
+      setElapsed(Date.now() - start);
+      setTokens({ input: inputTok, output: outputTok });
+    } catch (err: unknown) {
+      if ((err as { name?: string })?.name !== "AbortError") {
+        setResponse(`${t.playground.errorPrefix}${(err as Error).message}`);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div ref={ref} className={`section fade-in-up${inView ? " visible" : ""}`}>
+      <div className="card">
+        <div className="card-head">
+          <div className="card-icon" style={{ background: "var(--accent-bg)", border: "1px solid var(--accent-border)" }}>
+            <Zap size={16} style={{ color: "var(--accent)" }} strokeWidth={2} />
+          </div>
+          <span className="card-title" id="playground-title">{t.playground.title}</span>
+        </div>
+        <div className="card-body" aria-labelledby="playground-title">
+          {/* API Key */}
+          <div style={{ marginBottom: 14 }}>
+            <label htmlFor="pg-apikey" className="field-label">{t.playground.apiKeyLabel}</label>
+            <div style={{ position: "relative" }}>
+              <input
+                id="pg-apikey"
+                type={showKey ? "text" : "password"}
+                className="field-input"
+                placeholder={t.playground.apiKeyPlaceholder}
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+              />
+              <button
+                className="field-eye"
+                onClick={() => setShowKey((s) => !s)}
+                aria-label={showKey ? "隐藏 API Key" : "显示 API Key"}
+                type="button"
+              >
+                {showKey ? <EyeOff size={14} /> : <Eye size={14} />}
+              </button>
+            </div>
+          </div>
+
+          {/* Model + Message */}
+          <div style={{ display: "grid", gridTemplateColumns: "200px 1fr", gap: 12, marginBottom: 14 }}>
+            <div>
+              <label htmlFor="pg-model" className="field-label">{t.playground.modelLabel}</label>
+              <select
+                id="pg-model"
+                className="field-input"
+                value={model}
+                onChange={(e) => setModel(e.target.value)}
+              >
+                <optgroup label="OpenAI">
+                  {["gpt-5.2", "gpt-5-mini", "gpt-5-nano", "o4-mini", "o3"].map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </optgroup>
+                <optgroup label="Anthropic">
+                  {["claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5"].map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="pg-message" className="field-label">{t.playground.messageLabel}</label>
+              <textarea
+                id="pg-message"
+                className="field-input"
+                style={{ height: 38, resize: "none", fontFamily: "inherit" }}
+                placeholder={t.playground.messagePlaceholder}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && apiKey && message.trim()) {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
+              />
+            </div>
+          </div>
+
+          <button
+            className="send-btn"
+            onClick={handleSend}
+            disabled={!apiKey || !message.trim() || loading}
+            aria-label={!apiKey ? t.playground.noKey : t.playground.send}
+            title={!apiKey ? t.playground.noKey : ""}
+          >
+            <Send size={14} strokeWidth={2} />
+            {loading ? t.playground.sending : t.playground.send}
+          </button>
+
+          {/* Response */}
+          <div style={{ marginTop: 14 }}>
+            <label className="field-label">{t.playground.responseLabel}</label>
+            <div
+              className="playground-response"
+              role="status"
+              aria-live="polite"
+              aria-label={t.playground.responseLabel}
+            >
+              {response || <span style={{ color: "var(--text-3)" }}>{t.playground.responsePlaceholder}</span>}
+            </div>
+          </div>
+
+          {/* Stats */}
+          {(elapsed !== null || tokens !== null) && (
+            <div className="playground-meta">
+              {elapsed !== null && (
+                <span>{t.playground.time}: <strong>{elapsed}{t.playground.ms}</strong></span>
+              )}
+              {tokens !== null && (
+                <>
+                  <span>{t.playground.inputTokens}: <strong>{tokens.input}</strong></span>
+                  <span>{t.playground.outputTokens}: <strong>{tokens.output}</strong></span>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

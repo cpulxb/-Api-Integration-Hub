@@ -1,0 +1,141 @@
+请对 API Portal (artifacts/api-portal) 进行全面升级，目标是达到 Vercel / Linear / Stripe 级别的成熟 SaaS 产品视觉水准。保持当前中文界面和深色/浅色主题切换功能。
+
+  ## 一、Logo 与品牌设计
+
+  ### Logo
+  1. 设计一个纯 SVG Logo，表达"API 网关/桥梁"的概念。
+     推荐方案：两个圆环（代表 OpenAI 和 Anthropic）通过中间一个节点互相连接，形成类似"桥梁"或"路由器"的图形。
+     使用当前主题的渐变色（紫色 hsl(270,71%,65%) → 蓝色 hsl(210,100%,60%)），线条简洁、几何感强，
+     参考 Vercel / Linear / Resend 这类现代 SaaS 的 logo 风格。
+
+  2. Logo 组合：左侧 SVG 图标（36x36），右侧文字 "AI Proxy"。
+     文字用 font-weight 800 无衬线字体，"AI" 用渐变色，"Proxy" 用正常文字色。
+     禁止使用 emoji。
+
+  3. 用同一个 SVG 图标替换 public/favicon.svg。
+
+  ### 全局图标规范 — 禁止使用任何 emoji
+
+  用 lucide-react 图标替换页面上所有 emoji，保持统一的 20px 尺寸和一致的 stroke-width：
+
+  | 当前 emoji | 替换为 lucide-react | 用途 |
+  |-----------|-------------------|------|
+  | 🔗 | <Link /> | 接入配置区块标题 |
+  | ⚙️ | <Globe /> | API 端点区块标题 |
+  | 🤖 | <Cpu /> | 可用模型区块标题 |
+  | 🍒 | <BookOpen /> | CherryStudio 配置指南标题 |
+  | ⚡ (当前 logo) | 自定义 SVG 图标 | Logo |
+
+  统计卡片图标（放在数字上方，40x40 渐变圆形背景 + 白色 24px 图标）：
+
+  | 统计项 | 图标 | 圆形背景色 |
+  |-------|------|----------|
+  | 8 可用模型 | <Layers /> | 紫色渐变 |
+  | 2 兼容协议 | <ArrowLeftRight /> | 蓝色渐变 |
+  | ∞ 并发请求 | <Zap /> | 橙色渐变 |
+
+  图标颜色跟随主题：深色模式用浅色 stroke，浅色模式用深色 stroke。
+
+  ## 二、Lighthouse 无障碍 & SEO 修复（当前：Accessibility 84, SEO 60）
+
+  1. **对比度**：检查所有文字与背景的对比度，确保 WCAG AA 标准（普通文本 4.5:1，大文本 3:1），重点修复浅色主题下的灰色描述文字和 badge 标签
+  2. **按钮无障碍**：所有"复制"按钮加上 aria-label="复制 {内容名称}"，确保 visible text 和 accessible name 一致
+  3. **main landmark**：用 <main> 标签包裹页面主要内容区域
+  4. **viewport**：将 meta viewport 的 maximum-scale 改为 5 或删除该限制
+  5. **meta description**：添加 <meta name="description" content="双模型 AI 代理服务 - 兼容 OpenAI 和 Anthropic 双协议的统一 API 网关">
+  6. **robots.txt**：在 public/ 目录创建 robots.txt，允许搜索引擎索引
+
+  ## 三、UI 与视觉优化
+
+  1. **Hero 区域动效**：标题渐入动画（fade-in + slide-up），统计数字从 0 递增到目标值的计数动画
+  2. **模型卡片交互**：每个模型 hover 时显示 tooltip（简要说明该模型定位，如 "OpenAI 旗舰推理模型"），hover 缩放 scale(1.02) + 阴影加深
+  3. **代码块精致化**：curl 示例加入行号显示，语法高亮更细化（区分 flag 蓝色、url 橙色、json 绿色、header 青色）
+  4. **卡片阴影层次**：区分不同卡片层级的阴影深度，营造纵深感
+  5. **滚动动画**：各区块在进入视口时加入 fade-in-up 动画（使用 Intersection Observer），依次出现
+
+  ## 四、功能新增
+
+  ### 1. API 在线测试面板（Playground）
+  在 curl 示例区块下方新增交互式测试面板：
+  - 顶部：API Key 输入框（密码类型，保存到 localStorage 自动回填）
+  - 左侧：模型选择下拉框（从 OPENAI_MODELS 和 ANTHROPIC_MODELS 读取） + 消息输入 textarea + 发送按钮
+  - 右侧：实时显示 API 响应区域，支持流式输出逐字显示效果
+  - 底部：显示响应耗时和 token 用量
+  - 未填 API Key 时发送按钮禁用，提示"请先输入 API Key"
+
+  ### 2. 服务状态看板
+  在 Header 的"服务正常"旁增加可点击展开的状态面板：
+  - 显示内容：服务运行时间（uptime）、最近请求数、各模型可用性状态（绿点/红点）
+  - 后端新增 GET /api/stats 端点，返回：
+    ```json
+    { "uptime": 12345, "requestCount": 678, "models": [{"id": "gpt-5.2", "available": true}, ...] }
+  - 在 artifacts/api-server/src/routes/health.ts 或新建 stats.ts 中实现
+  - 请求计数用内存变量即可（进程重启归零）
+
+  3. 多语言切换（中文 / English）
+
+  - Header 右侧加语言切换按钮（地球图标 + 当前语言缩写）
+  - 使用 React Context 管理语言状态
+  - 所有文案抽取为 i18n 对象：src/i18n/zh.ts 和 src/i18n/en.ts
+  - 保存语言偏好到 localStorage
+
+  4. 费用估算计算器
+
+  新增"费用估算"卡片区块：
+  - 用户选择模型（下拉框）、输入每天调用次数和平均 token 数
+  - 自动计算月度预估费用
+  - 各模型价格写在前端常量中：
+  gpt-5.2: input $2.50/M, output $10/M
+  gpt-5-mini: input $0.40/M, output $1.60/M
+  gpt-5-nano: input $0.10/M, output $0.40/M
+  o3: input $2/M, output $8/M
+  o4-mini: input $1.10/M, output $4.40/M
+  claude-opus-4-6: input $15/M, output $75/M
+  claude-sonnet-4-6: input $3/M, output $15/M
+  claude-haiku-4-5: input $0.80/M, output $4/M
+  - 结果用醒目大字显示，并标注"仅供参考，以实际用量为准"
+
+  五、架构优化
+
+  组件拆分
+
+  App.tsx 当前是 400+ 行的单文件巨型组件，拆分为：
+  src/
+  ├── components/
+  │   ├── Header.tsx           # 导航 + 在线状态 + 主题切换 + 语言切换
+  │   ├── HeroSection.tsx      # 标题 + 副标题 + 统计卡片（含计数动画）
+  │   ├── ConnectionDetails.tsx # 接入配置（Base URL + Auth Header）
+  │   ├── ApiEndpoints.tsx     # API 端点列表
+  │   ├── ModelList.tsx        # 可用模型 Grid
+  │   ├── CodeExamples.tsx     # curl 示例 + Tab 切换
+  │   ├── ApiPlayground.tsx    # 在线测试面板
+  │   ├── CostCalculator.tsx   # 费用估算计算器
+  │   ├── SetupGuide.tsx       # CherryStudio 配置指南
+  │   ├── StatusPanel.tsx      # 服务状态看板（展开面板）
+  │   └── Footer.tsx           # 页脚
+  ├── contexts/
+  │   └── AppContext.tsx        # 全局状态：主题、语言、API Key
+  ├── i18n/
+  │   ├── zh.ts                # 中文文案
+  │   └── en.ts                # 英文文案
+  ├── hooks/
+  │   ├── useCopy.ts           # 复制到剪贴板 hook
+  │   └── useCountUp.ts        # 数字递增动画 hook
+  └── constants/
+      └── pricing.ts           # 各模型定价数据
+
+  样式迁移
+
+  从内联 style 对象迁移到 Tailwind CSS（项目已有 tailwindcss 依赖），提高可维护性和一致性。
+
+  状态管理
+
+  使用 React Context（AppContext）管理全局状态（theme / locale / apiKey），避免 prop drilling。
+
+  六、整体风格关键原则
+
+  - 零 emoji，全部使用 lucide-react SVG 图标
+  - 参考 Linear 的紫色渐变风格、Stripe 的 API 文档结构、Vercel 的简洁几何感
+  - 保持一致的视觉重量：图标大小、线宽、间距、圆角统一
+  - 深色/浅色主题都要保持高对比度和良好的可读性
+  - 代码保持 TypeScript strict，组件职责单一，类型安全
