@@ -245,11 +245,16 @@ export default function App() {
           border: 1px solid var(--border);
           border-radius: var(--radius-sm);
           padding: 14px 18px;
-          display: flex; align-items: center; justify-content: space-between; gap: 12px;
+          display: flex; flex-direction: column; gap: 10px;
         }
         .info-row + .info-row { margin-top: 10px; }
+        .info-row-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .info-row-content { min-width: 0; flex: 1; }
         .info-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 5px; }
-        .info-value { font-size: 14px; font-family: var(--font-mono); color: var(--text); }
+        .info-value {
+          font-size: 13px; font-family: var(--font-mono); color: var(--text);
+          word-break: break-all; overflow-wrap: break-word; line-height: 1.5;
+        }
 
         /* Copy button */
         .copy-btn {
@@ -270,16 +275,20 @@ export default function App() {
           background: rgba(255,255,255,0.02);
           border: 1px solid var(--border);
           border-radius: var(--radius-sm);
-          padding: 16px 18px;
+          padding: 14px 16px;
           transition: background 0.15s;
         }
         .endpoint-row:hover { background: rgba(255,255,255,0.04); }
         .endpoint-row + .endpoint-row { margin-top: 10px; }
-        .endpoint-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
-        .endpoint-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .endpoint-path { font-family: var(--font-mono); font-size: 14px; color: var(--text); }
+        .endpoint-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+        .endpoint-meta { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+        .endpoint-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .endpoint-path {
+          font-family: var(--font-mono); font-size: 13px; color: var(--text);
+          word-break: break-all; overflow-wrap: break-word; line-height: 1.5;
+        }
         .endpoint-compat { font-size: 11px; color: var(--text-muted); }
-        .endpoint-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-top: 4px; }
+        .endpoint-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-top: 2px; }
 
         /* Badges */
         .method-badge {
@@ -359,16 +368,21 @@ export default function App() {
           background: #060b16;
           border: 1px solid var(--border);
           border-radius: var(--radius-sm);
-          padding: 18px 20px;
-          position: relative;
+          padding: 14px 16px;
           margin-top: 16px;
+          overflow: hidden;
         }
+        .code-block-header {
+          display: flex; align-items: center; justify-content: space-between;
+          gap: 10px; margin-bottom: 12px; padding-bottom: 10px;
+          border-bottom: 1px solid var(--border);
+        }
+        .code-block-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
         .code-block pre {
-          margin: 0; font-size: 12.5px; line-height: 1.8;
+          margin: 0; font-size: 12px; line-height: 1.85;
           white-space: pre-wrap; font-family: var(--font-mono);
-          color: #8fa3c0;
+          color: #8fa3c0; word-break: break-all; overflow-wrap: break-word;
         }
-        .code-copy { position: absolute; top: 12px; right: 12px; }
 
         /* Stats row */
         .stats {
@@ -398,13 +412,27 @@ export default function App() {
         .card-divider { height: 1px; background: var(--border); margin: 4px 0 18px; }
 
         @media (max-width: 640px) {
-          .header { padding: 0 16px; }
-          .hero { padding: 40px 20px 36px; }
-          .hero-title { font-size: 28px; }
-          .main { padding: 24px 16px 60px; }
-          .card-header, .card-body, .tabs, .tab-content, .tab-divider { padding-left: 18px; padding-right: 18px; }
-          .stats { grid-template-columns: 1fr; }
+          .header { padding: 0 14px; height: 56px; }
+          .hero { padding: 36px 16px 32px; }
+          .hero-title { font-size: 26px; }
+          .hero-desc { font-size: 14px; }
+          .main { padding: 20px 12px 60px; gap: 16px; }
+          .card-header { padding: 18px 16px 0; }
+          .card-body { padding: 14px 16px 20px; }
+          .tabs { padding: 16px 16px 0; gap: 2px; }
+          .tab { padding: 7px 14px; font-size: 12px; }
+          .tab-content { margin: 0 16px 20px; }
+          .tab-divider { margin: 0 16px; }
+          .stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+          .stat-card { padding: 12px 10px; }
+          .stat-value { font-size: 22px; }
+          .stat-label { font-size: 11px; }
           .logo-sub { display: none; }
+          .models-grid { grid-template-columns: 1fr; }
+          .info-value { font-size: 12px; }
+          .endpoint-path { font-size: 12px; }
+          .code-block pre { font-size: 11.5px; line-height: 1.75; }
+          .hero-tag { font-size: 11px; padding: 4px 12px; }
         }
       `}</style>
 
@@ -464,18 +492,22 @@ export default function App() {
             </div>
             <div className="card-body">
               <div className="info-row">
-                <div>
-                  <div className="info-label">Base URL</div>
-                  <div className="info-value">{baseUrl}</div>
+                <div className="info-row-top">
+                  <div className="info-row-content">
+                    <div className="info-label">Base URL</div>
+                    <div className="info-value">{baseUrl}</div>
+                  </div>
+                  <CopyBtn text={baseUrl} id="baseurl" copied={copied} copy={copy} />
                 </div>
-                <CopyBtn text={baseUrl} id="baseurl" copied={copied} copy={copy} />
               </div>
               <div className="info-row">
-                <div>
-                  <div className="info-label">Authorization Header</div>
-                  <div className="info-value">Bearer {"<YOUR_PROXY_API_KEY>"}</div>
+                <div className="info-row-top">
+                  <div className="info-row-content">
+                    <div className="info-label">Authorization Header</div>
+                    <div className="info-value">Bearer {"<YOUR_PROXY_API_KEY>"}</div>
+                  </div>
+                  <CopyBtn text="Bearer <YOUR_PROXY_API_KEY>" id="auth" copied={copied} copy={copy} />
                 </div>
-                <CopyBtn text="Bearer <YOUR_PROXY_API_KEY>" id="auth" copied={copied} copy={copy} />
               </div>
             </div>
           </div>
@@ -490,10 +522,12 @@ export default function App() {
               {endpoints.map((ep) => (
                 <div key={ep.path} className="endpoint-row">
                   <div className="endpoint-top">
-                    <div className="endpoint-left">
-                      <MethodBadge method={ep.method} />
+                    <div className="endpoint-meta">
+                      <div className="endpoint-badges">
+                        <MethodBadge method={ep.method} />
+                        <span className="endpoint-compat">{ep.compat}</span>
+                      </div>
                       <span className="endpoint-path">{baseUrl}{ep.path}</span>
-                      <span className="endpoint-compat">{ep.compat}</span>
                     </div>
                     <CopyBtn text={`${baseUrl}${ep.path}`} id={ep.path} copied={copied} copy={copy} />
                   </div>
@@ -549,6 +583,10 @@ export default function App() {
             <div className="tab-content">
               {activeTab === "openai" ? (
                 <div className="code-block">
+                  <div className="code-block-header">
+                    <span className="code-block-label">bash / zsh</span>
+                    <CopyBtn text={curlOpenAI} id="curl-openai" copied={copied} copy={copy} />
+                  </div>
                   <pre>
                     <span style={{ color: "#63b3ed" }}>curl </span>
                     <span style={{ color: "#f6ad55" }}>{baseUrl}/v1/chat/completions</span>
@@ -562,12 +600,13 @@ export default function App() {
                     <span style={{ color: "#63b3ed" }}>-d </span>
                     <span style={{ color: "#68d391" }}>{`'{"model":"gpt-5.2","messages":[{"role":"user","content":"Hello!"}]}'`}</span>
                   </pre>
-                  <div className="code-copy">
-                    <CopyBtn text={curlOpenAI} id="curl-openai" copied={copied} copy={copy} />
-                  </div>
                 </div>
               ) : (
                 <div className="code-block">
+                  <div className="code-block-header">
+                    <span className="code-block-label">bash / zsh</span>
+                    <CopyBtn text={curlAnthropic} id="curl-anthropic" copied={copied} copy={copy} />
+                  </div>
                   <pre>
                     <span style={{ color: "#63b3ed" }}>curl </span>
                     <span style={{ color: "#f6ad55" }}>{baseUrl}/v1/messages</span>
@@ -581,9 +620,6 @@ export default function App() {
                     <span style={{ color: "#63b3ed" }}>-d </span>
                     <span style={{ color: "#68d391" }}>{`'{"model":"claude-sonnet-4-6","max_tokens":1024,"messages":[{"role":"user","content":"Hello!"}]}'`}</span>
                   </pre>
-                  <div className="code-copy">
-                    <CopyBtn text={curlAnthropic} id="curl-anthropic" copied={copied} copy={copy} />
-                  </div>
                 </div>
               )}
             </div>
