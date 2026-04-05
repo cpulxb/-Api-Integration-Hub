@@ -6,7 +6,7 @@ import { useInView } from "../hooks/useInView";
 const MODEL_GROUPS = [
   {
     label: "OpenAI",
-    models: ["gpt-5.2", "gpt-5-mini", "gpt-5-nano", "o4-mini", "o3"],
+    models: ["gpt-5.4", "gpt-5.3", "gpt-5.2", "o4-mini", "o3"],
   },
   {
     label: "Anthropic",
@@ -39,7 +39,7 @@ export function ApiPlayground() {
   const { ref, inView } = useInView();
 
   const [showKey, setShowKey] = useState(false);
-  const [model, setModel] = useState("gpt-5-mini");
+  const [model, setModel] = useState("gpt-5.4");
   const [message, setMessage] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);

@@ -40,9 +40,9 @@ export const zh = {
     openrouter: "OpenRouter",
     tooltips: {
       // OpenAI
+      "gpt-5.4":           "OpenAI 最新旗舰，顶级推理与多模态",
+      "gpt-5.3":           "OpenAI 次旗舰，强大推理能力",
       "gpt-5.2":           "OpenAI 旗舰多模态推理模型",
-      "gpt-5-mini":        "高性价比快速推理模型",
-      "gpt-5-nano":        "超低延迟边缘推理模型",
       "o4-mini":           "OpenAI 轻量高效推理模型",
       "o3":                "OpenAI 顶级慢思考推理模型",
       // Anthropic

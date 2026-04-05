@@ -41,7 +41,7 @@ export function CodeExamples({ baseUrl }: { baseUrl: string }) {
   const { ref, inView } = useInView();
   const [tab, setTab] = useState<"openai" | "anthropic">("openai");
 
-  const curlOpenAI = `curl ${baseUrl}/v1/chat/completions \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer YOUR_PROXY_API_KEY" \\\n  -d '{"model":"gpt-5-mini","messages":[{"role":"user","content":"Hello!"}]}'`;
+  const curlOpenAI = `curl ${baseUrl}/v1/chat/completions \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer YOUR_PROXY_API_KEY" \\\n  -d '{"model":"gpt-5.4","messages":[{"role":"user","content":"Hello!"}]}'`;
 
   const curlAnthropic = `curl ${baseUrl}/v1/messages \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer YOUR_PROXY_API_KEY" \\\n  -d '{"model":"claude-sonnet-4-6","max_tokens":1024,"messages":[{"role":"user","content":"Hello!"}]}'`;
 
@@ -81,7 +81,7 @@ export function CodeExamples({ baseUrl }: { baseUrl: string }) {
                 <><span style={{ color: s.cmd }}>curl </span><span style={{ color: s.url }}>{baseUrl}/v1/chat/completions</span>{" \\\n  "}</>,
                 <><span style={{ color: s.flag }}>-H </span><span style={{ color: s.str }}>"Content-Type: application/json"</span>{" \\\n  "}</>,
                 <><span style={{ color: s.flag }}>-H </span><span style={{ color: s.str }}>"Authorization: Bearer YOUR_PROXY_API_KEY"</span>{" \\\n  "}</>,
-                <><span style={{ color: s.flag }}>-d </span><span style={{ color: s.str }}>{'\'{"model":"gpt-5-mini","messages":[{"role":"user","content":"Hello!"}]}\''}</span></>,
+                <><span style={{ color: s.flag }}>-d </span><span style={{ color: s.str }}>{'\'{"model":"gpt-5.4","messages":[{"role":"user","content":"Hello!"}]}\''}</span></>,
               ]}
             />
           ) : (

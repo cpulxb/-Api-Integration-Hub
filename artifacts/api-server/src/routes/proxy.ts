@@ -34,9 +34,9 @@ const geminiClient = new GoogleGenAI({
 
 export const ALL_MODELS = [
   // OpenAI
+  { id: "gpt-5.4",             provider: "openai" },
+  { id: "gpt-5.3",             provider: "openai" },
   { id: "gpt-5.2",             provider: "openai" },
-  { id: "gpt-5-mini",          provider: "openai" },
-  { id: "gpt-5-nano",          provider: "openai" },
   { id: "o4-mini",             provider: "openai" },
   { id: "o3",                  provider: "openai" },
   // Anthropic

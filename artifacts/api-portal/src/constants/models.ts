@@ -1,5 +1,5 @@
 export const OPENAI_MODELS = [
-  "gpt-5.2", "gpt-5-mini", "gpt-5-nano", "o4-mini", "o3",
+  "gpt-5.4", "gpt-5.3", "gpt-5.2", "o4-mini", "o3",
 ] as const;
 
 export const ANTHROPIC_MODELS = [

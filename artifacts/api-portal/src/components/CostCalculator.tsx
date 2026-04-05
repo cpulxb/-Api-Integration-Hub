@@ -7,7 +7,7 @@ import { MODEL_PRICING } from "../constants/pricing";
 const MODEL_GROUPS = [
   {
     label: "OpenAI",
-    models: ["gpt-5.2", "gpt-5-mini", "gpt-5-nano", "o4-mini", "o3"],
+    models: ["gpt-5.4", "gpt-5.3", "gpt-5.2", "o4-mini", "o3"],
   },
   {
     label: "Anthropic",
@@ -33,7 +33,7 @@ export function CostCalculator() {
   const { t } = useApp();
   const { ref, inView } = useInView();
 
-  const [model, setModel] = useState("gpt-5-mini");
+  const [model, setModel] = useState("gpt-5.4");
   const [dailyCalls, setDailyCalls] = useState(100);
   const [inputTokens, setInputTokens] = useState(500);
   const [outputTokens, setOutputTokens] = useState(500);
