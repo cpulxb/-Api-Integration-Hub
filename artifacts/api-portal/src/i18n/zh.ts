@@ -38,17 +38,6 @@ export const zh = {
     anthropic: "Anthropic",
     gemini: "Google Gemini",
     openrouter: "OpenRouter",
-    countSuffix: "个模型",
-    cached: "已缓存",
-    refresh: "刷新模型列表",
-    searchPlaceholder: "搜索模型 ID…",
-    noKeyHint: "请在「在线测试」区域填写 API Key 以加载模型列表",
-    loading: "正在从各提供商拉取模型…",
-    errorPrefix: "加载失败：",
-    showMore: "展开另外",
-    showLess: "收起",
-    moreModels: "个模型",
-    noResults: "未找到匹配的模型",
     tooltips: {
       // OpenAI
       "gpt-5.2":           "OpenAI 旗舰多模态推理模型",

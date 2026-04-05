@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getAllModels } from "./model-fetcher";
+import { ALL_MODELS } from "./proxy";
 
 const router = Router();
 const startTime = Date.now();
@@ -9,21 +9,12 @@ export function incrementRequest() {
   _requestCount++;
 }
 
-router.get("/stats", async (_req, res) => {
-  try {
-    const models = await getAllModels();
-    res.json({
-      uptime: Math.floor((Date.now() - startTime) / 1000),
-      requestCount: _requestCount,
-      models: models.map((m) => ({ id: m.id, provider: m.owned_by, available: true })),
-    });
-  } catch {
-    res.json({
-      uptime: Math.floor((Date.now() - startTime) / 1000),
-      requestCount: _requestCount,
-      models: [],
-    });
-  }
+router.get("/stats", (_req, res) => {
+  res.json({
+    uptime: Math.floor((Date.now() - startTime) / 1000),
+    requestCount: _requestCount,
+    models: ALL_MODELS.map((m) => ({ id: m.id, provider: m.provider, available: true })),
+  });
 });
 
 export default router;
