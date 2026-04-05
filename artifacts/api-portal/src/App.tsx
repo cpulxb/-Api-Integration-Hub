@@ -235,49 +235,49 @@ export default function App() {
         .theme-btn:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border-light); }
 
         /* ── LAYOUT ── */
-        .page { max-width: 760px; margin: 0 auto; padding: 48px 20px 100px; }
+        .page { max-width: 980px; margin: 0 auto; padding: 48px 32px 100px; }
 
         /* ── HERO ── */
-        .hero { margin-bottom: 40px; }
+        .hero { margin-bottom: 44px; }
         .hero-badge {
           display: inline-flex; align-items: center; gap: 6px;
-          padding: 4px 12px; border-radius: 99px; margin-bottom: 20px;
+          padding: 5px 14px; border-radius: 99px; margin-bottom: 22px;
           background: var(--accent-bg); border: 1px solid var(--accent-border);
           color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
         }
         .hero-h1 {
-          font-size: clamp(26px, 5vw, 42px);
-          font-weight: 800; letter-spacing: -0.03em; line-height: 1.15;
-          margin-bottom: 14px; color: var(--text);
+          font-size: clamp(28px, 4.5vw, 52px);
+          font-weight: 800; letter-spacing: -0.035em; line-height: 1.12;
+          margin-bottom: 16px; color: var(--text);
         }
         .hero-h1 span {
           background: linear-gradient(90deg, var(--accent), #a78bfa);
           -webkit-background-clip: text; -webkit-text-fill-color: transparent;
           background-clip: text;
         }
-        .hero-sub { font-size: 15px; color: var(--text-2); line-height: 1.7; max-width: 560px; }
+        .hero-sub { font-size: 16px; color: var(--text-2); line-height: 1.75; max-width: 600px; }
 
         /* ── STATS ── */
         .stats {
-          display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
-          margin-bottom: 32px;
+          display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+          margin-bottom: 36px;
         }
         .stat {
           background: var(--bg-card); border: 1px solid var(--border);
-          border-radius: 12px; padding: 20px 16px; text-align: center;
+          border-radius: 14px; padding: 28px 20px; text-align: center;
           box-shadow: var(--shadow-sm);
           transition: border-color 0.2s, box-shadow 0.2s;
         }
         .stat:hover { border-color: var(--border-light); box-shadow: var(--shadow); }
         .stat-n {
-          font-size: 32px; font-weight: 800; line-height: 1;
-          margin-bottom: 6px; letter-spacing: -0.04em;
+          font-size: 40px; font-weight: 800; line-height: 1;
+          margin-bottom: 8px; letter-spacing: -0.04em;
           font-variant-numeric: tabular-nums;
         }
         .stat-n.a { color: var(--accent); }
         .stat-n.g { color: var(--green); }
         .stat-n.o { color: var(--orange); }
-        .stat-l { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
+        .stat-l { font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.07em; }
 
         /* ── SECTION ── */
         .section { margin-bottom: 20px; }
@@ -288,17 +288,17 @@ export default function App() {
         }
         .card:hover { border-color: var(--border-light); }
         .card-head {
-          padding: 16px 20px;
-          display: flex; align-items: center; gap: 10px;
+          padding: 18px 24px;
+          display: flex; align-items: center; gap: 12px;
           border-bottom: 1px solid var(--border);
         }
         .card-icon {
-          width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+          width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
-          font-size: 14px;
+          font-size: 15px;
         }
-        .card-title { font-size: 14px; font-weight: 700; color: var(--text); }
-        .card-body { padding: 16px 20px; }
+        .card-title { font-size: 15px; font-weight: 700; color: var(--text); }
+        .card-body { padding: 20px 24px; }
 
         /* ── INFO ROWS ── */
         .info-item {
@@ -454,17 +454,26 @@ export default function App() {
           border-top: 1px solid var(--border); margin-top: 40px;
         }
 
+        /* ── TABLET ── */
+        @media (max-width: 768px) {
+          .page { padding: 36px 20px 80px; }
+          .stat-n { font-size: 34px; }
+          .card-head { padding: 16px 18px; }
+          .card-body { padding: 16px 18px; }
+          .tabs { padding: 0 18px; }
+          .code-wrap { padding: 14px 18px; }
+        }
         /* ── MOBILE ── */
         @media (max-width: 480px) {
           .nav { padding: 0 14px; }
-          .page { padding: 28px 12px 80px; }
+          .page { padding: 24px 12px 80px; }
           .status-text { display: none; }
           .hero-h1 { font-size: 24px; }
-          .stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-          .stat { padding: 14px 8px; }
-          .stat-n { font-size: 26px; }
+          .stats { gap: 8px; }
+          .stat { padding: 16px 8px; }
+          .stat-n { font-size: 28px; }
           .stat-l { font-size: 10px; }
-          .card-body, .card-head { padding: 14px 14px; }
+          .card-head, .card-body { padding: 14px 14px; }
           .code-wrap { padding: 12px 14px; }
           .tabs { padding: 0 14px; }
           .tab { padding: 10px 12px; font-size: 12px; }
