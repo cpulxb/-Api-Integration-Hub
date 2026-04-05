@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Zap, Layers, ArrowLeftRight } from "lucide-react";
 import { useApp } from "../contexts/AppContext";
 import { useInView } from "../hooks/useInView";
@@ -52,6 +53,19 @@ function StatCard({
 export function HeroSection() {
   const { t } = useApp();
   const { ref, inView } = useInView();
+  const [modelCount, setModelCount] = useState(21);
+  const [providerCount, setProviderCount] = useState(4);
+
+  useEffect(() => {
+    fetch("/api/stats")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.models?.length) setModelCount(data.models.length);
+        const providers = new Set(data.models.map((m: { provider: string }) => m.provider));
+        if (providers.size > 0) setProviderCount(providers.size);
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <div ref={ref}>
@@ -71,7 +85,7 @@ export function HeroSection() {
 
       <div className="stats">
         <StatCard
-          value={21}
+          value={modelCount}
           label={t.hero.statsModels}
           icon={<Layers size={22} color="white" strokeWidth={1.8} />}
           color="linear-gradient(135deg, #5b6cff, #8b5cf6)"
@@ -79,7 +93,7 @@ export function HeroSection() {
           inView={inView}
         />
         <StatCard
-          value={4}
+          value={providerCount}
           label={t.hero.statsProtocols}
           icon={<ArrowLeftRight size={22} color="white" strokeWidth={1.8} />}
           color="linear-gradient(135deg, #0ea5e9, #38bdf8)"

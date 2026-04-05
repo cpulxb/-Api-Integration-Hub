@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from "express";
 import OpenAI from "openai";
 import Anthropic from "@anthropic-ai/sdk";
 import { GoogleGenAI, type Content, type Part } from "@google/genai";
+import { getAllModels } from "./model-fetcher";
 
 const router = Router();
 
@@ -30,35 +31,8 @@ const geminiClient = new GoogleGenAI({
   },
 });
 
-// ─── Model Registry ───────────────────────────────────────────────────────────
-
-export const ALL_MODELS = [
-  // OpenAI
-  { id: "gpt-5.2",             provider: "openai" },
-  { id: "gpt-5-mini",          provider: "openai" },
-  { id: "gpt-5-nano",          provider: "openai" },
-  { id: "o4-mini",             provider: "openai" },
-  { id: "o3",                  provider: "openai" },
-  // Anthropic
-  { id: "claude-opus-4-6",     provider: "anthropic" },
-  { id: "claude-sonnet-4-6",   provider: "anthropic" },
-  { id: "claude-haiku-4-5",    provider: "anthropic" },
-  // Gemini
-  { id: "gemini-3.1-pro-preview",   provider: "google" },
-  { id: "gemini-3-flash-preview",   provider: "google" },
-  { id: "gemini-2.5-pro",           provider: "google" },
-  { id: "gemini-2.5-flash",         provider: "google" },
-  // OpenRouter (xAI / Meta / DeepSeek / Mistral / Qwen / Microsoft)
-  { id: "x-ai/grok-3",              provider: "openrouter" },
-  { id: "x-ai/grok-3-mini",         provider: "openrouter" },
-  { id: "meta-llama/llama-4-maverick", provider: "openrouter" },
-  { id: "meta-llama/llama-4-scout",    provider: "openrouter" },
-  { id: "deepseek/deepseek-chat",      provider: "openrouter" },
-  { id: "deepseek/deepseek-r1",        provider: "openrouter" },
-  { id: "mistralai/mistral-large",     provider: "openrouter" },
-  { id: "qwen/qwen-2.5-72b-instruct",  provider: "openrouter" },
-  { id: "microsoft/phi-4",             provider: "openrouter" },
-];
+// ─── Model Registry (dynamic, see model-fetcher.ts) ──────────────────────────
+// No hardcoded list — /v1/models fetches live from providers with 5-min cache.
 
 // ─── Model Routing ────────────────────────────────────────────────────────────
 
@@ -381,17 +355,16 @@ function flushRes(res: Response): void {
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 
-router.get("/models", (req, res) => {
+router.get("/models", async (req, res) => {
   if (!verifyAuth(req, res)) return;
-  res.json({
-    object: "list",
-    data: ALL_MODELS.map((m) => ({
-      id: m.id,
-      object: "model",
-      created: 1700000000,
-      owned_by: m.provider,
-    })),
-  });
+  try {
+    const force = req.query["refresh"] === "1";
+    const models = await getAllModels(force);
+    res.json({ object: "list", data: models });
+  } catch (err: unknown) {
+    const error = err as { message?: string };
+    res.status(500).json({ error: { message: error.message ?? "Failed to fetch models", type: "api_error" } });
+  }
 });
 
 // ── POST /v1/chat/completions ─────────────────────────────────────────────────
