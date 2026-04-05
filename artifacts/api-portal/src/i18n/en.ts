@@ -12,7 +12,7 @@ export const en: I18n = {
   hero: {
     badge: "Powered by Replit AI Integrations · No API Key required",
     title: "4-Provider",
-    titleAccent: "Unified AI Proxy",
+    titleAccent: "All-in-One AI Proxy",
     title2: "",
     subtitle: "OpenAI · Anthropic · Gemini · OpenRouter — unified endpoint for 18+ models, dual-protocol compatible with streaming and tool calls.",
     statsModels: "Models",
