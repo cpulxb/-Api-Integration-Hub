@@ -8,6 +8,10 @@ export const en: I18n = {
     themeToggle: "Toggle theme",
     langLabel: "EN",
     langFull: "English",
+    mainNav: "Main navigation",
+    home: "AI Proxy Home",
+    switchLang: "Switch language to Chinese",
+    switchLangTitle: "切换为中文",
   },
   hero: {
     badge: "Powered by Replit AI Integrations · No API Key required",
@@ -36,6 +40,7 @@ export const en: I18n = {
   },
   models: {
     title: "Available Models",
+    count: "models",
     openai: "OpenAI",
     anthropic: "Anthropic",
     gemini: "Google Gemini",
@@ -65,11 +70,15 @@ export const en: I18n = {
     title: "Quick Test",
     tabOpenAI: "OpenAI Format",
     tabAnthropic: "Anthropic Format",
+    tabsLabel: "Code example tabs",
+    curlLabel: "curl command",
   },
   playground: {
     title: "API Playground",
     apiKeyLabel: "Proxy API Key",
     apiKeyPlaceholder: "Enter your PROXY_API_KEY",
+    showKey: "Show API Key",
+    hideKey: "Hide API Key",
     modelLabel: "Select Model",
     messageLabel: "Message",
     messagePlaceholder: "Type your message…",
@@ -97,6 +106,7 @@ export const en: I18n = {
   },
   setup: {
     title: "CherryStudio Setup Guide",
+    stepLabel: "Step",
     steps: [
       { title: "Open Settings", desc: "In CherryStudio, go to Settings → Model Providers" },
       { title: "Add Provider", desc: "Click 'Add', choose OpenAI or Anthropic as provider type" },
@@ -106,6 +116,7 @@ export const en: I18n = {
   },
   status: {
     title: "Service Status",
+    close: "Close status panel",
     uptime: "Uptime",
     requests: "Total Requests",
     models: "Model Availability",

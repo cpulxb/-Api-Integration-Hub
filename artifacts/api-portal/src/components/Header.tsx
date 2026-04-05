@@ -19,8 +19,8 @@ export function Header({ health }: HeaderProps) {
     t.nav.statusChecking;
 
   return (
-    <nav className="nav" role="navigation" aria-label="主导航">
-      <a className="nav-logo" href="/" aria-label="AI Proxy 首页">
+    <nav className="nav" role="navigation" aria-label={t.nav.mainNav}>
+      <a className="nav-logo" href="/" aria-label={t.nav.home}>
         <LogoIcon size={36} />
         <LogoText />
       </a>
@@ -43,8 +43,8 @@ export function Header({ health }: HeaderProps) {
         <button
           className="theme-btn"
           onClick={() => setLocale(locale === "zh" ? "en" : "zh")}
-          aria-label={`切换语言为 ${locale === "zh" ? "英文" : "中文"}`}
-          title={locale === "zh" ? "Switch to English" : "切换为中文"}
+          aria-label={t.nav.switchLang}
+          title={t.nav.switchLangTitle}
         >
           <Globe size={14} strokeWidth={2} />
           <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.02em" }}>

@@ -6,6 +6,10 @@ export const zh = {
     themeToggle: "切换主题",
     langLabel: "中",
     langFull: "中文",
+    mainNav: "主导航",
+    home: "AI Proxy 首页",
+    switchLang: "切换语言为英文",
+    switchLangTitle: "Switch to English",
   },
   hero: {
     badge: "由 Replit AI Integrations 驱动 · 无需用户 API Key",
@@ -34,6 +38,7 @@ export const zh = {
   },
   models: {
     title: "可用模型",
+    count: "个模型",
     openai: "OpenAI",
     anthropic: "Anthropic",
     gemini: "Google Gemini",
@@ -67,11 +72,15 @@ export const zh = {
     title: "快速测试",
     tabOpenAI: "OpenAI 格式",
     tabAnthropic: "Anthropic 格式",
+    tabsLabel: "代码示例选项卡",
+    curlLabel: "curl 命令",
   },
   playground: {
     title: "在线测试",
     apiKeyLabel: "代理 API Key",
     apiKeyPlaceholder: "输入您的 PROXY_API_KEY",
+    showKey: "显示 API Key",
+    hideKey: "隐藏 API Key",
     modelLabel: "选择模型",
     messageLabel: "输入消息",
     messagePlaceholder: "输入您的消息内容…",
@@ -99,6 +108,7 @@ export const zh = {
   },
   setup: {
     title: "CherryStudio 配置指南",
+    stepLabel: "步骤",
     steps: [
       { title: "打开设置", desc: "在 CherryStudio 中，进入设置 → 模型提供商" },
       { title: "添加提供商", desc: "点击「添加」，选择 OpenAI 或 Anthropic 作为提供商类型" },
@@ -108,6 +118,7 @@ export const zh = {
   },
   status: {
     title: "服务状态",
+    close: "关闭状态面板",
     uptime: "运行时长",
     requests: "请求总数",
     models: "模型可用性",

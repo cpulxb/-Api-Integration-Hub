@@ -139,7 +139,7 @@ export function ApiPlayground() {
               <button
                 className="field-eye"
                 onClick={() => setShowKey((s) => !s)}
-                aria-label={showKey ? "隐藏 API Key" : "显示 API Key"}
+                aria-label={showKey ? t.playground.hideKey : t.playground.showKey}
                 type="button"
               >
                 {showKey ? <EyeOff size={14} /> : <Eye size={14} />}

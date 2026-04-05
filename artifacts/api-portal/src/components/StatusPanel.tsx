@@ -67,7 +67,7 @@ export function StatusPanel({ open, onClose, anchorRef }: StatusPanelProps) {
     >
       <div className="status-panel-head">
         <span style={{ fontWeight: 700, fontSize: 14, color: "var(--text)" }}>{t.status.title}</span>
-        <button className="theme-btn" onClick={onClose} aria-label="关闭状态面板">
+        <button className="theme-btn" onClick={onClose} aria-label={t.status.close}>
           <X size={14} />
         </button>
       </div>

@@ -69,7 +69,7 @@ export function ModelList() {
           </div>
           <span className="card-title" id="models-title">{t.models.title}</span>
           <span style={{ marginLeft: "auto", fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>
-            {OPENAI_MODELS.length + ANTHROPIC_MODELS.length + GEMINI_MODELS.length + OPENROUTER_MODELS.length} 个模型
+            {OPENAI_MODELS.length + ANTHROPIC_MODELS.length + GEMINI_MODELS.length + OPENROUTER_MODELS.length} {t.models.count}
           </span>
         </div>
         <div className="card-body" aria-labelledby="models-title">

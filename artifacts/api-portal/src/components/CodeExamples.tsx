@@ -12,9 +12,10 @@ interface TerminalBlockProps {
   copyId: string;
   copied: string | null;
   copy: (t: string, k: string) => void;
+  curlLabel: string;
 }
 
-function TerminalBlock({ label, lines, rawText, copyId, copied, copy }: TerminalBlockProps) {
+function TerminalBlock({ label, lines, rawText, copyId, copied, copy, curlLabel }: TerminalBlockProps) {
   return (
     <div className="terminal">
       <div className="term-bar">
@@ -24,9 +25,9 @@ function TerminalBlock({ label, lines, rawText, copyId, copied, copy }: Terminal
           <div className="term-dot g" aria-hidden="true" />
         </div>
         <span className="term-label">{label}</span>
-        <CopyBtn text={rawText} id={copyId} copied={copied} copy={copy} label="curl 命令" />
+        <CopyBtn text={rawText} id={copyId} copied={copied} copy={copy} label={curlLabel} />
       </div>
-      <pre className="term-code" role="region" aria-label={`${label} curl 示例`}>
+      <pre className="term-code" role="region" aria-label={`${label} ${curlLabel}`}>
         {lines.map((line, i) => (
           <span key={i}>{line}</span>
         ))}
@@ -56,7 +57,7 @@ export function CodeExamples({ baseUrl }: { baseUrl: string }) {
           </div>
           <span className="card-title">{t.code.title}</span>
         </div>
-        <div className="tabs" role="tablist" aria-label="代码示例选项卡">
+        <div className="tabs" role="tablist" aria-label={t.code.tabsLabel}>
           {(["openai", "anthropic"] as const).map((k) => (
             <button
               key={k}
@@ -77,6 +78,7 @@ export function CodeExamples({ baseUrl }: { baseUrl: string }) {
               copyId="curl-openai"
               copied={copied}
               copy={copy}
+              curlLabel={t.code.curlLabel}
               lines={[
                 <><span style={{ color: s.cmd }}>curl </span><span style={{ color: s.url }}>{baseUrl}/v1/chat/completions</span>{" \\\n  "}</>,
                 <><span style={{ color: s.flag }}>-H </span><span style={{ color: s.str }}>"Content-Type: application/json"</span>{" \\\n  "}</>,
@@ -91,6 +93,7 @@ export function CodeExamples({ baseUrl }: { baseUrl: string }) {
               copyId="curl-anthropic"
               copied={copied}
               copy={copy}
+              curlLabel={t.code.curlLabel}
               lines={[
                 <><span style={{ color: s.cmd }}>curl </span><span style={{ color: s.url }}>{baseUrl}/v1/messages</span>{" \\\n  "}</>,
                 <><span style={{ color: s.flag }}>-H </span><span style={{ color: s.str }}>"Content-Type: application/json"</span>{" \\\n  "}</>,

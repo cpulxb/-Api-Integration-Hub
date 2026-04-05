@@ -21,7 +21,7 @@ export function SetupGuide() {
               <div key={i} className="step">
                 <div
                   className="step-n"
-                  aria-label={`步骤 ${i + 1}`}
+                  aria-label={`${t.setup.stepLabel} ${i + 1}`}
                   style={{
                     background: `linear-gradient(135deg, #a78bfa, #38bdf8)`,
                     color: "white",
