@@ -20,8 +20,10 @@ export const MODEL_PRICING: Record<string, ModelPrice> = {
   "gemini-2.5-pro":         { inputPer1M: 1.25, outputPer1M: 10.00 },
   "gemini-2.5-flash":       { inputPer1M: 0.15, outputPer1M: 0.60  },
   // OpenRouter
+  "x-ai/grok-4.2":                { inputPer1M: 5.00,  outputPer1M: 20.00 },
   "x-ai/grok-3":                  { inputPer1M: 3.00,  outputPer1M: 15.00 },
   "x-ai/grok-3-mini":             { inputPer1M: 0.30,  outputPer1M: 0.50  },
+  "zhipu-ai/glm-5":               { inputPer1M: 0.50,  outputPer1M: 2.00  },
   "meta-llama/llama-4-maverick":  { inputPer1M: 0.19,  outputPer1M: 0.85  },
   "meta-llama/llama-4-scout":     { inputPer1M: 0.08,  outputPer1M: 0.30  },
   "deepseek/deepseek-chat":       { inputPer1M: 0.14,  outputPer1M: 0.28  },
