@@ -6,15 +6,15 @@ import { useInView } from "../hooks/useInView";
 const MODEL_GROUPS = [
   {
     label: "OpenAI",
-    models: ["gpt-4.1", "gpt-4.1-mini", "gpt-4.1-nano", "gpt-4o", "gpt-4o-mini", "o4-mini", "o3", "o3-mini"],
+    models: ["gpt-5.2", "gpt-5-mini", "gpt-5-nano", "o4-mini", "o3"],
   },
   {
     label: "Anthropic",
-    models: ["claude-3-7-sonnet-20250219", "claude-3-5-sonnet-20241022", "claude-3-5-haiku-20241022", "claude-3-opus-20240229"],
+    models: ["claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5"],
   },
   {
     label: "Google Gemini",
-    models: ["gemini-2.5-pro-preview-05-06", "gemini-2.5-flash-preview-05-20", "gemini-2.0-flash", "gemini-2.0-flash-lite"],
+    models: ["gemini-3.1-pro-preview", "gemini-3-flash-preview", "gemini-2.5-pro", "gemini-2.5-flash"],
   },
   {
     label: "OpenRouter",
@@ -23,11 +23,11 @@ const MODEL_GROUPS = [
       "x-ai/grok-3-mini",
       "meta-llama/llama-4-maverick",
       "meta-llama/llama-4-scout",
-      "deepseek/deepseek-chat-v3-0324",
+      "deepseek/deepseek-chat",
       "deepseek/deepseek-r1",
-      "mistralai/mistral-large-2411",
-      "qwen/qwen3-235b-a22b",
-      "microsoft/phi-4-multimodal-instruct",
+      "mistralai/mistral-large",
+      "qwen/qwen-2.5-72b-instruct",
+      "microsoft/phi-4",
     ],
   },
 ];
@@ -37,7 +37,7 @@ export function ApiPlayground() {
   const { ref, inView } = useInView();
 
   const [showKey, setShowKey] = useState(false);
-  const [model, setModel] = useState("gpt-4.1-mini");
+  const [model, setModel] = useState("gpt-5-mini");
   const [message, setMessage] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
