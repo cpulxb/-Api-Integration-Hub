@@ -71,7 +71,7 @@ export function HeroSection() {
 
       <div className="stats">
         <StatCard
-          value={21}
+          value={18}
           label={t.hero.statsModels}
           icon={<Layers size={22} color="white" strokeWidth={1.8} />}
           color="linear-gradient(135deg, #5b6cff, #8b5cf6)"

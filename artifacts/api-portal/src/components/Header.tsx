@@ -30,12 +30,12 @@ export function Header({ health }: HeaderProps) {
           ref={statusBtnRef}
           className="status-pill"
           onClick={() => setStatusOpen((o) => !o)}
-          aria-label="查看服务状态详情"
+          aria-label={statusText}
           aria-expanded={statusOpen}
           style={{ cursor: "pointer", background: "none", border: "none", padding: 0 }}
         >
           <div className="status-pill-inner">
-            <span className={`status-dot ${health}`} />
+            <span className={`status-dot ${health}`} aria-hidden="true" />
             <span className="status-text">{statusText}</span>
           </div>
         </button>
