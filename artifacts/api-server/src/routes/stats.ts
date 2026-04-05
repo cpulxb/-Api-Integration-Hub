@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { ALL_MODELS } from "./proxy";
 
 const router = Router();
 const startTime = Date.now();
@@ -12,10 +13,7 @@ router.get("/stats", (_req, res) => {
   res.json({
     uptime: Math.floor((Date.now() - startTime) / 1000),
     requestCount: _requestCount,
-    models: [
-      "gpt-5.2", "gpt-5-mini", "gpt-5-nano", "o4-mini", "o3",
-      "claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5",
-    ].map((id) => ({ id, available: true })),
+    models: ALL_MODELS.map((m) => ({ id: m.id, provider: m.provider, available: true })),
   });
 });
 

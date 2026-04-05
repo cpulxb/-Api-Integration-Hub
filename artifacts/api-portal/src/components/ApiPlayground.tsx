@@ -2,14 +2,42 @@ import { useState, useRef } from "react";
 import { Send, Eye, EyeOff, Zap } from "lucide-react";
 import { useApp } from "../contexts/AppContext";
 import { useInView } from "../hooks/useInView";
-import { ALL_MODELS } from "../constants/models";
+
+const MODEL_GROUPS = [
+  {
+    label: "OpenAI",
+    models: ["gpt-5.2", "gpt-5-mini", "gpt-5-nano", "o4-mini", "o3"],
+  },
+  {
+    label: "Anthropic",
+    models: ["claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5"],
+  },
+  {
+    label: "Google Gemini",
+    models: ["gemini-3.1-pro-preview", "gemini-3-flash-preview", "gemini-2.5-pro", "gemini-2.5-flash"],
+  },
+  {
+    label: "OpenRouter",
+    models: [
+      "x-ai/grok-3",
+      "x-ai/grok-3-mini",
+      "meta-llama/llama-4-maverick",
+      "meta-llama/llama-4-scout",
+      "deepseek/deepseek-chat",
+      "deepseek/deepseek-r1",
+      "mistralai/mistral-large",
+      "qwen/qwen-2.5-72b-instruct",
+      "microsoft/phi-4",
+    ],
+  },
+];
 
 export function ApiPlayground() {
   const { t, apiKey, setApiKey } = useApp();
   const { ref, inView } = useInView();
 
   const [showKey, setShowKey] = useState(false);
-  const [model, setModel] = useState(ALL_MODELS[0]);
+  const [model, setModel] = useState("gpt-5-mini");
   const [message, setMessage] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
@@ -98,7 +126,6 @@ export function ApiPlayground() {
           <span className="card-title" id="playground-title">{t.playground.title}</span>
         </div>
         <div className="card-body" aria-labelledby="playground-title">
-          {/* API Key */}
           <div style={{ marginBottom: 14 }}>
             <label htmlFor="pg-apikey" className="field-label">{t.playground.apiKeyLabel}</label>
             <div style={{ position: "relative" }}>
@@ -123,8 +150,7 @@ export function ApiPlayground() {
             </div>
           </div>
 
-          {/* Model + Message */}
-          <div style={{ display: "grid", gridTemplateColumns: "200px 1fr", gap: 12, marginBottom: 14 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "240px 1fr", gap: 12, marginBottom: 14 }}>
             <div>
               <label htmlFor="pg-model" className="field-label">{t.playground.modelLabel}</label>
               <select
@@ -133,16 +159,13 @@ export function ApiPlayground() {
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
               >
-                <optgroup label="OpenAI">
-                  {["gpt-5.2", "gpt-5-mini", "gpt-5-nano", "o4-mini", "o3"].map((m) => (
-                    <option key={m} value={m}>{m}</option>
-                  ))}
-                </optgroup>
-                <optgroup label="Anthropic">
-                  {["claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5"].map((m) => (
-                    <option key={m} value={m}>{m}</option>
-                  ))}
-                </optgroup>
+                {MODEL_GROUPS.map((g) => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.models.map((m) => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </optgroup>
+                ))}
               </select>
             </div>
             <div>
@@ -175,7 +198,6 @@ export function ApiPlayground() {
             {loading ? t.playground.sending : t.playground.send}
           </button>
 
-          {/* Response */}
           <div style={{ marginTop: 14 }}>
             <label className="field-label">{t.playground.responseLabel}</label>
             <div
@@ -188,7 +210,6 @@ export function ApiPlayground() {
             </div>
           </div>
 
-          {/* Stats */}
           {(elapsed !== null || tokens !== null) && (
             <div className="playground-meta">
               {elapsed !== null && (

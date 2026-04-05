@@ -9,12 +9,12 @@ export const zh = {
   },
   hero: {
     badge: "由 Replit AI Integrations 驱动 · 无需用户 API Key",
-    title: "双模型",
-    titleAccent: "AI 代理",
-    title2: "服务",
-    subtitle: "兼容 OpenAI 和 Anthropic 双协议，统一端点调用所有主流模型，支持流式输出与工具调用。",
+    title: "四大提供商",
+    titleAccent: "AI 统一代理",
+    title2: "",
+    subtitle: "OpenAI · Anthropic · Gemini · OpenRouter，统一端点调用 21+ 主流模型，兼容双协议，支持流式输出与工具调用。",
     statsModels: "可用模型",
-    statsProtocols: "兼容协议",
+    statsProtocols: "提供商",
     statsConcurrent: "并发请求",
   },
   connection: {
@@ -27,24 +27,43 @@ export const zh = {
   endpoints: {
     title: "API 端点",
     items: [
-      { method: "GET", path: "/v1/models", compat: "通用", description: "返回所有可用的 OpenAI 和 Anthropic 模型列表" },
-      { method: "POST", path: "/v1/chat/completions", compat: "OpenAI 兼容", description: "OpenAI 格式聊天补全接口，支持流式输出与工具调用" },
-      { method: "POST", path: "/v1/messages", compat: "Anthropic 原生", description: "Anthropic Messages API 原生格式，支持流式输出和工具使用" },
+      { method: "GET",  path: "/v1/models",            compat: "通用",          description: "返回所有可用模型列表（OpenAI + Anthropic + Gemini + OpenRouter）" },
+      { method: "POST", path: "/v1/chat/completions",  compat: "OpenAI 兼容",   description: "统一聊天补全接口，自动路由所有提供商，支持流式输出与工具调用" },
+      { method: "POST", path: "/v1/messages",          compat: "Anthropic 原生", description: "Anthropic Messages API 原生格式，支持流式输出和工具使用" },
     ],
   },
   models: {
     title: "可用模型",
     openai: "OpenAI",
     anthropic: "Anthropic",
+    gemini: "Google Gemini",
+    openrouter: "OpenRouter",
     tooltips: {
-      "gpt-5.2": "OpenAI 旗舰多模态推理模型",
-      "gpt-5-mini": "高性价比快速推理模型",
-      "gpt-5-nano": "超低延迟边缘推理模型",
-      "o4-mini": "OpenAI 轻量高效推理模型",
-      "o3": "OpenAI 顶级慢思考推理模型",
-      "claude-opus-4-6": "Anthropic 最强旗舰模型",
+      // OpenAI
+      "gpt-5.2":           "OpenAI 旗舰多模态推理模型",
+      "gpt-5-mini":        "高性价比快速推理模型",
+      "gpt-5-nano":        "超低延迟边缘推理模型",
+      "o4-mini":           "OpenAI 轻量高效推理模型",
+      "o3":                "OpenAI 顶级慢思考推理模型",
+      // Anthropic
+      "claude-opus-4-6":   "Anthropic 最强旗舰模型",
       "claude-sonnet-4-6": "Anthropic 最佳性价比模型",
-      "claude-haiku-4-5": "Anthropic 超快速轻量模型",
+      "claude-haiku-4-5":  "Anthropic 超快速轻量模型",
+      // Gemini
+      "gemini-3.1-pro-preview": "Google 最强旗舰，复杂推理与 Agent 任务",
+      "gemini-3-flash-preview": "混合推理，高性价比日常主力",
+      "gemini-2.5-pro":         "谷歌顶级，擅长编程与复杂推理",
+      "gemini-2.5-flash":       "快速高吞吐，通用场景",
+      // OpenRouter
+      "x-ai/grok-3":                  "xAI 旗舰模型，强大推理能力",
+      "x-ai/grok-3-mini":             "xAI 轻量版，高性价比",
+      "meta-llama/llama-4-maverick":  "Meta 顶级开源多模态模型",
+      "meta-llama/llama-4-scout":     "Meta 高效开源模型",
+      "deepseek/deepseek-chat":       "DeepSeek 通用对话模型",
+      "deepseek/deepseek-r1":         "DeepSeek 推理模型（o1 级别）",
+      "mistralai/mistral-large":      "Mistral 旗舰欧洲模型",
+      "qwen/qwen-2.5-72b-instruct":   "阿里 Qwen 指令微调旗舰模型",
+      "microsoft/phi-4":              "微软 Phi-4 高效小模型",
     } as Record<string, string>,
   },
   code: {
@@ -102,7 +121,7 @@ export const zh = {
     minutes: "分",
   },
   footer: {
-    powered: "由 Replit AI Integrations 驱动 · 无需 OpenAI / Anthropic API Key",
+    powered: "由 Replit AI Integrations 驱动 · 无需 OpenAI / Anthropic / Google API Key",
   },
 };
 
