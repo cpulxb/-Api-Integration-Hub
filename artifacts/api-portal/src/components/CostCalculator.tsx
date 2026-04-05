@@ -7,7 +7,7 @@ import { MODEL_PRICING } from "../constants/pricing";
 const MODEL_GROUPS = [
   {
     label: "OpenAI",
-    models: ["gpt-5.4", "gpt-5.3", "gpt-5.2", "o4-mini", "o3"],
+    models: ["gpt-5.4", "gpt-5.3", "gpt-5.2", "o4", "o3"],
   },
   {
     label: "Anthropic",

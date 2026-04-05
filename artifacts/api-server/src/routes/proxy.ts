@@ -37,7 +37,7 @@ export const ALL_MODELS = [
   { id: "gpt-5.4",             provider: "openai" },
   { id: "gpt-5.3",             provider: "openai" },
   { id: "gpt-5.2",             provider: "openai" },
-  { id: "o4-mini",             provider: "openai" },
+  { id: "o4",                  provider: "openai" },
   { id: "o3",                  provider: "openai" },
   // Anthropic
   { id: "claude-opus-4-6",     provider: "anthropic" },

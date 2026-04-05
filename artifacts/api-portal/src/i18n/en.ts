@@ -44,7 +44,7 @@ export const en: I18n = {
       "gpt-5.4":           "OpenAI latest flagship, top-tier reasoning & multimodal",
       "gpt-5.3":           "OpenAI sub-flagship, powerful reasoning model",
       "gpt-5.2":           "OpenAI flagship multimodal reasoning model",
-      "o4-mini":           "OpenAI lightweight efficient reasoning",
+      "o4":                "OpenAI efficient reasoning model",
       "o3":                "OpenAI top-tier slow-thinking model",
       "claude-opus-4-6":   "Anthropic's most capable flagship model",
       "claude-sonnet-4-6": "Best performance-to-cost ratio model",

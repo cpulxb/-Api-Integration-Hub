@@ -43,7 +43,7 @@ export const zh = {
       "gpt-5.4":           "OpenAI 最新旗舰，顶级推理与多模态",
       "gpt-5.3":           "OpenAI 次旗舰，强大推理能力",
       "gpt-5.2":           "OpenAI 旗舰多模态推理模型",
-      "o4-mini":           "OpenAI 轻量高效推理模型",
+      "o4":                "OpenAI 高效推理模型",
       "o3":                "OpenAI 顶级慢思考推理模型",
       // Anthropic
       "claude-opus-4-6":   "Anthropic 最强旗舰模型",

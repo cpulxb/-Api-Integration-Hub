@@ -9,7 +9,7 @@ export const MODEL_PRICING: Record<string, ModelPrice> = {
   "gpt-5.3":          { inputPer1M: 3.50,  outputPer1M: 12.00 },
   "gpt-5.2":          { inputPer1M: 2.50,  outputPer1M: 10.00 },
   "o3":               { inputPer1M: 2.00,  outputPer1M: 8.00  },
-  "o4-mini":          { inputPer1M: 1.10,  outputPer1M: 4.40  },
+  "o4":               { inputPer1M: 1.10,  outputPer1M: 4.40  },
   // Anthropic
   "claude-opus-4-6":  { inputPer1M: 15.00, outputPer1M: 75.00 },
   "claude-sonnet-4-6":{ inputPer1M: 3.00,  outputPer1M: 15.00 },
