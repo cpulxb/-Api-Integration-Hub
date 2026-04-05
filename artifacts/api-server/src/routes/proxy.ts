@@ -276,6 +276,60 @@ function anthropicResponseToOpenAI(msg: Anthropic.Message, model: string): OpenA
 
 // ─── OpenAI ↔ Gemini Converters ───────────────────────────────────────────────
 
+interface GeminiFunctionDeclaration {
+  name: string;
+  description?: string;
+  parameters?: Record<string, unknown>;
+}
+
+interface GeminiTool {
+  functionDeclarations: GeminiFunctionDeclaration[];
+}
+
+interface GeminiFunctionCall {
+  name: string;
+  args: Record<string, unknown>;
+}
+
+interface GeminiFunctionResponse {
+  name: string;
+  response: Record<string, unknown>;
+}
+
+interface GeminiPart {
+  text?: string;
+  functionCall?: GeminiFunctionCall;
+  functionResponse?: GeminiFunctionResponse;
+  inlineData?: { mimeType: string; data: string };
+}
+
+interface GeminiCandidate {
+  content?: { parts?: GeminiPart[]; role?: string };
+  finishReason?: string;
+  index?: number;
+}
+
+interface GeminiUsageMetadata {
+  promptTokenCount?: number;
+  candidatesTokenCount?: number;
+  totalTokenCount?: number;
+}
+
+interface GeminiResponse {
+  candidates?: GeminiCandidate[];
+  usageMetadata?: GeminiUsageMetadata;
+}
+
+function openaiToolsToGemini(tools: OpenAI.ChatCompletionTool[]): GeminiTool[] {
+  return [{
+    functionDeclarations: tools.map((t) => ({
+      name: t.function.name,
+      description: t.function.description,
+      parameters: t.function.parameters as Record<string, unknown>,
+    })),
+  }];
+}
+
 function openaiMessagesToGemini(
   messages: OpenAI.ChatCompletionMessageParam[],
 ): { systemInstruction?: string; contents: Content[] } {
@@ -292,11 +346,40 @@ function openaiMessagesToGemini(
       continue;
     }
 
+    if (msg.role === "tool") {
+      const toolMsg = msg as OpenAI.ChatCompletionToolMessageParam;
+      let responseData: Record<string, unknown>;
+      try {
+        responseData = JSON.parse(typeof toolMsg.content === "string" ? toolMsg.content : JSON.stringify(toolMsg.content));
+      } catch {
+        responseData = { result: toolMsg.content };
+      }
+      const fnName = (toolMsg as Record<string, unknown>)._gemini_fn_name as string ?? "function";
+      contents.push({
+        role: "user",
+        parts: [{ functionResponse: { name: fnName, response: responseData } } as unknown as Part],
+      });
+      continue;
+    }
+
     const role = msg.role === "assistant" ? "model" : "user";
-    let parts: Part[] = [];
+    const parts: Part[] = [];
+
+    if (msg.role === "assistant" && msg.tool_calls && msg.tool_calls.length > 0) {
+      if (msg.content) {
+        parts.push({ text: typeof msg.content === "string" ? msg.content : JSON.stringify(msg.content) });
+      }
+      for (const tc of msg.tool_calls) {
+        let args: Record<string, unknown> = {};
+        try { args = JSON.parse(tc.function.arguments ?? "{}"); } catch { args = {}; }
+        parts.push({ functionCall: { name: tc.function.name, args } } as unknown as Part);
+      }
+      contents.push({ role: "model", parts });
+      continue;
+    }
 
     if (typeof msg.content === "string") {
-      parts = [{ text: msg.content }];
+      parts.push({ text: msg.content });
     } else if (Array.isArray(msg.content)) {
       for (const part of msg.content) {
         if (part.type === "text") {
@@ -314,34 +397,47 @@ function openaiMessagesToGemini(
       }
     }
 
-    if (parts.length === 0) parts = [{ text: "" }];
+    if (parts.length === 0) parts.push({ text: "" });
     contents.push({ role, parts });
   }
 
   return { systemInstruction, contents };
 }
 
-interface GeminiCandidate {
-  content?: { parts?: Array<{ text?: string }>; role?: string };
-  finishReason?: string;
-  index?: number;
-}
-
-interface GeminiUsageMetadata {
-  promptTokenCount?: number;
-  candidatesTokenCount?: number;
-  totalTokenCount?: number;
-}
-
-interface GeminiResponse {
-  candidates?: GeminiCandidate[];
-  usageMetadata?: GeminiUsageMetadata;
-}
-
 function geminiResponseToOpenAI(data: GeminiResponse, model: string, id: string): OpenAI.ChatCompletion {
   const candidate = data.candidates?.[0];
-  const text = candidate?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-  const finishReason = candidate?.finishReason === "MAX_TOKENS" ? "length" : "stop";
+  const gParts = candidate?.content?.parts ?? [];
+
+  let textContent = "";
+  const toolCalls: OpenAI.ChatCompletionMessageToolCall[] = [];
+
+  for (const p of gParts) {
+    if (p.text) {
+      textContent += p.text;
+    } else if (p.functionCall) {
+      toolCalls.push({
+        id: `call_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        type: "function",
+        function: {
+          name: p.functionCall.name,
+          arguments: JSON.stringify(p.functionCall.args ?? {}),
+        },
+      });
+    }
+  }
+
+  const hasToolCalls = toolCalls.length > 0;
+  const finishReason: OpenAI.ChatCompletion.Choice["finish_reason"] =
+    hasToolCalls ? "tool_calls"
+    : candidate?.finishReason === "MAX_TOKENS" ? "length"
+    : "stop";
+
+  const message: OpenAI.ChatCompletionMessage = {
+    role: "assistant",
+    content: textContent || null,
+    refusal: null,
+    ...(hasToolCalls ? { tool_calls: toolCalls } : {}),
+  };
 
   return {
     id,
@@ -350,7 +446,7 @@ function geminiResponseToOpenAI(data: GeminiResponse, model: string, id: string)
     model,
     choices: [{
       index: 0,
-      message: { role: "assistant", content: text, refusal: null },
+      message,
       finish_reason: finishReason,
       logprobs: null,
     }],
@@ -401,7 +497,11 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
   try {
     // ── OpenAI ────────────────────────────────────────────────────────────────
     if (isOpenAIModel(model)) {
-      const { system: _s, ...openaiBody } = body;
+      const { system: _s, max_tokens, ...restBody } = body;
+      const openaiBody = {
+        ...restBody,
+        ...(max_tokens !== undefined ? { max_completion_tokens: max_tokens } : {}),
+      };
 
       if (stream) {
         startStream(res);
@@ -523,6 +623,14 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
         ...(body.top_p !== undefined && body.top_p !== null ? { topP: body.top_p } : {}),
       };
 
+      const geminiTools = body.tools ? openaiToolsToGemini(body.tools) : undefined;
+
+      const geminiConfig: Record<string, unknown> = {
+        ...generationConfig,
+        ...(systemInstruction ? { systemInstruction } : {}),
+        ...(geminiTools ? { tools: geminiTools } : {}),
+      };
+
       const geminiModel = geminiClient.models;
 
       if (stream) {
@@ -536,15 +644,13 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
           const streamResp = await geminiModel.generateContentStream({
             model,
             contents,
-            config: {
-              ...generationConfig,
-              ...(systemInstruction ? { systemInstruction } : {}),
-            },
+            config: geminiConfig,
           });
 
           let sentRole = false;
+          let toolCallIndex = 0;
           for await (const chunk of streamResp) {
-            const text = chunk.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+            const gParts = (chunk as GeminiResponse).candidates?.[0]?.content?.parts ?? [];
             if (!sentRole) {
               res.write(`data: ${JSON.stringify({
                 id: baseId, object: "chat.completion.chunk",
@@ -553,19 +659,32 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
               } as OpenAI.ChatCompletionChunk)}\n\n`);
               sentRole = true;
             }
-            if (text) {
-              res.write(`data: ${JSON.stringify({
-                id: baseId, object: "chat.completion.chunk",
-                created: Math.floor(Date.now() / 1000), model,
-                choices: [{ index: 0, delta: { content: text }, finish_reason: null, logprobs: null }],
-              } as OpenAI.ChatCompletionChunk)}\n\n`);
+
+            for (const p of gParts) {
+              if (p.text) {
+                res.write(`data: ${JSON.stringify({
+                  id: baseId, object: "chat.completion.chunk",
+                  created: Math.floor(Date.now() / 1000), model,
+                  choices: [{ index: 0, delta: { content: p.text }, finish_reason: null, logprobs: null }],
+                } as OpenAI.ChatCompletionChunk)}\n\n`);
+              } else if (p.functionCall) {
+                const callId = `call_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+                res.write(`data: ${JSON.stringify({
+                  id: baseId, object: "chat.completion.chunk",
+                  created: Math.floor(Date.now() / 1000), model,
+                  choices: [{ index: 0, delta: { tool_calls: [{ index: toolCallIndex, id: callId, type: "function", function: { name: p.functionCall.name, arguments: JSON.stringify(p.functionCall.args ?? {}) } }] }, finish_reason: null, logprobs: null }],
+                } as OpenAI.ChatCompletionChunk)}\n\n`);
+                toolCallIndex++;
+              }
             }
             flushRes(res);
           }
+
+          const finalFinish = toolCallIndex > 0 ? "tool_calls" : "stop";
           res.write(`data: ${JSON.stringify({
             id: baseId, object: "chat.completion.chunk",
             created: Math.floor(Date.now() / 1000), model,
-            choices: [{ index: 0, delta: {}, finish_reason: "stop", logprobs: null }],
+            choices: [{ index: 0, delta: {}, finish_reason: finalFinish, logprobs: null }],
           } as OpenAI.ChatCompletionChunk)}\n\n`);
           res.write("data: [DONE]\n\n");
         } finally {
@@ -576,10 +695,7 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
         const response = await geminiModel.generateContent({
           model,
           contents,
-          config: {
-            ...generationConfig,
-            ...(systemInstruction ? { systemInstruction } : {}),
-          },
+          config: geminiConfig,
         });
         const id = `chatcmpl-gemini-${Date.now()}`;
         res.json(geminiResponseToOpenAI(response as GeminiResponse, model, id));
