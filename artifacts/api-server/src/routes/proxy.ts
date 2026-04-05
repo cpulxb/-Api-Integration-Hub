@@ -34,30 +34,34 @@ const geminiClient = new GoogleGenAI({
 
 export const ALL_MODELS = [
   // OpenAI
-  { id: "gpt-5.2",             provider: "openai" },
-  { id: "gpt-5-mini",          provider: "openai" },
-  { id: "gpt-5-nano",          provider: "openai" },
+  { id: "gpt-4.1",             provider: "openai" },
+  { id: "gpt-4.1-mini",        provider: "openai" },
+  { id: "gpt-4.1-nano",        provider: "openai" },
+  { id: "gpt-4o",              provider: "openai" },
+  { id: "gpt-4o-mini",         provider: "openai" },
   { id: "o4-mini",             provider: "openai" },
   { id: "o3",                  provider: "openai" },
+  { id: "o3-mini",             provider: "openai" },
   // Anthropic
-  { id: "claude-opus-4-6",     provider: "anthropic" },
-  { id: "claude-sonnet-4-6",   provider: "anthropic" },
-  { id: "claude-haiku-4-5",    provider: "anthropic" },
+  { id: "claude-3-7-sonnet-20250219",   provider: "anthropic" },
+  { id: "claude-3-5-sonnet-20241022",   provider: "anthropic" },
+  { id: "claude-3-5-haiku-20241022",    provider: "anthropic" },
+  { id: "claude-3-opus-20240229",       provider: "anthropic" },
   // Gemini
-  { id: "gemini-3.1-pro-preview",   provider: "google" },
-  { id: "gemini-3-flash-preview",   provider: "google" },
-  { id: "gemini-2.5-pro",           provider: "google" },
-  { id: "gemini-2.5-flash",         provider: "google" },
-  // OpenRouter (xAI / Meta / DeepSeek / Mistral / Qwen / Microsoft)
-  { id: "x-ai/grok-3",              provider: "openrouter" },
-  { id: "x-ai/grok-3-mini",         provider: "openrouter" },
-  { id: "meta-llama/llama-4-maverick", provider: "openrouter" },
-  { id: "meta-llama/llama-4-scout",    provider: "openrouter" },
-  { id: "deepseek/deepseek-chat",      provider: "openrouter" },
-  { id: "deepseek/deepseek-r1",        provider: "openrouter" },
-  { id: "mistralai/mistral-large",     provider: "openrouter" },
-  { id: "qwen/qwen-2.5-72b-instruct",  provider: "openrouter" },
-  { id: "microsoft/phi-4",             provider: "openrouter" },
+  { id: "gemini-2.5-pro-preview-05-06",   provider: "google" },
+  { id: "gemini-2.5-flash-preview-05-20", provider: "google" },
+  { id: "gemini-2.0-flash",               provider: "google" },
+  { id: "gemini-2.0-flash-lite",          provider: "google" },
+  // OpenRouter
+  { id: "x-ai/grok-3",                    provider: "openrouter" },
+  { id: "x-ai/grok-3-mini",               provider: "openrouter" },
+  { id: "meta-llama/llama-4-maverick",     provider: "openrouter" },
+  { id: "meta-llama/llama-4-scout",        provider: "openrouter" },
+  { id: "deepseek/deepseek-chat-v3-0324",  provider: "openrouter" },
+  { id: "deepseek/deepseek-r1",            provider: "openrouter" },
+  { id: "mistralai/mistral-large-2411",    provider: "openrouter" },
+  { id: "qwen/qwen3-235b-a22b",           provider: "openrouter" },
+  { id: "microsoft/phi-4-multimodal-instruct", provider: "openrouter" },
 ];
 
 // ─── Model Routing ────────────────────────────────────────────────────────────
@@ -576,7 +580,7 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
           res.end();
         }
       } else {
-        const response = await geminiModel.generateContent({
+        const result = await geminiModel.generateContent({
           model,
           contents,
           config: {
@@ -584,13 +588,13 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
             ...(systemInstruction ? { systemInstruction } : {}),
           },
         });
-        const id = `chatcmpl-gemini-${Date.now()}`;
-        res.json(geminiResponseToOpenAI(response as GeminiResponse, model, id));
+        const id = `chatcmpl-${Date.now()}`;
+        res.json(geminiResponseToOpenAI(result as unknown as GeminiResponse, model, id));
       }
 
     // ── OpenRouter ────────────────────────────────────────────────────────────
     } else if (isOpenRouterModel(model)) {
-      const { system: _s, ...openrouterBody } = body;
+      const { system: _s, ...openaiBody } = body;
 
       if (stream) {
         startStream(res);
@@ -600,7 +604,7 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
         req.on("close", () => clearInterval(keepalive));
         try {
           const streamResponse = await openrouterClient.chat.completions.create({
-            ...openrouterBody, stream: true,
+            ...openaiBody, stream: true,
           } as OpenAI.ChatCompletionCreateParamsStreaming);
           for await (const chunk of streamResponse) {
             res.write(`data: ${JSON.stringify(chunk)}\n\n`);
@@ -613,167 +617,57 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
         }
       } else {
         const response = await openrouterClient.chat.completions.create({
-          ...openrouterBody, stream: false,
+          ...openaiBody, stream: false,
         } as OpenAI.ChatCompletionCreateParamsNonStreaming);
         res.json(response);
       }
 
     } else {
       res.status(400).json({
-        error: { message: `Unknown model: ${model}. Check /v1/models for available models.`, type: "invalid_request_error" },
+        error: { message: `Unsupported model: ${model}`, type: "invalid_request_error" },
       });
     }
   } catch (err: unknown) {
-    const error = err as { status?: number; message?: string };
-    if (!res.headersSent) {
-      res.status(error.status ?? 500).json({
-        error: { message: error.message ?? "Internal error", type: "api_error" },
-      });
-    }
+    const error = err as { status?: number; message?: string; error?: { message?: string } };
+    const status = error.status ?? 500;
+    const message = error.error?.message ?? error.message ?? "Upstream request failed";
+    res.status(status).json({ error: { message, type: "api_error" } });
   }
 });
 
-// ── POST /v1/messages (Anthropic native) ─────────────────────────────────────
+// ── POST /v1/messages (native Anthropic pass-through) ─────────────────────────
 router.post("/messages", async (req: Request, res: Response) => {
   if (!verifyAuth(req, res)) return;
 
-  const body = req.body as Anthropic.MessageCreateParams & { model: string; stream?: boolean };
-  const { model, stream } = body;
+  const body = req.body as Anthropic.MessageCreateParams;
+  const { stream } = body;
 
   try {
-    if (isAnthropicModel(model)) {
-      const { stream: _s, ...rest } = body;
-      const params = rest as Anthropic.MessageCreateParamsNonStreaming;
-
-      if (stream) {
-        startStream(res);
-        const keepalive = setInterval(() => {
-          try { res.write(": keepalive\n\n"); } catch { /* ignore */ }
-        }, 5000);
-        req.on("close", () => clearInterval(keepalive));
-        try {
-          const streamResp = anthropicClient.messages.stream(params as Anthropic.MessageStreamParams);
-          for await (const event of streamResp) {
-            res.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
-            flushRes(res);
-          }
-        } finally {
-          clearInterval(keepalive);
-          res.end();
+    if (stream) {
+      startStream(res);
+      const keepalive = setInterval(() => {
+        try { res.write(": keepalive\n\n"); } catch { /* ignore */ }
+      }, 5000);
+      req.on("close", () => clearInterval(keepalive));
+      try {
+        const streamResp = anthropicClient.messages.stream(body as Anthropic.MessageStreamParams);
+        for await (const event of streamResp) {
+          res.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
+          flushRes(res);
         }
-      } else {
-        const msg = await anthropicClient.messages
-          .stream(params as Anthropic.MessageStreamParams)
-          .finalMessage();
-        res.json(msg);
+      } finally {
+        clearInterval(keepalive);
+        res.end();
       }
-
-    } else if (isOpenAIModel(model)) {
-      type AnthropicContent = Anthropic.ContentBlockParam;
-      const openaiMessages: OpenAI.ChatCompletionMessageParam[] = [];
-
-      if (body.system) {
-        openaiMessages.push({
-          role: "system",
-          content: typeof body.system === "string"
-            ? body.system
-            : (body.system as { text: string }[]).map((b) => b.text).join("\n"),
-        });
-      }
-
-      for (const msg of body.messages as Anthropic.MessageParam[]) {
-        if (msg.role === "user") {
-          if (typeof msg.content === "string") {
-            openaiMessages.push({ role: "user", content: msg.content });
-          } else {
-            const toolResults: OpenAI.ChatCompletionToolMessageParam[] = [];
-            let textParts = "";
-            for (const block of msg.content as AnthropicContent[]) {
-              if (block.type === "text") textParts += block.text;
-              else if (block.type === "tool_result") {
-                const tr = block as Anthropic.ToolResultBlockParam;
-                toolResults.push({
-                  role: "tool", tool_call_id: tr.tool_use_id,
-                  content: typeof tr.content === "string" ? tr.content : JSON.stringify(tr.content),
-                });
-              }
-            }
-            if (textParts) openaiMessages.push({ role: "user", content: textParts });
-            openaiMessages.push(...toolResults);
-          }
-        } else if (msg.role === "assistant") {
-          if (typeof msg.content === "string") {
-            openaiMessages.push({ role: "assistant", content: msg.content });
-          } else {
-            const toolCalls: OpenAI.ChatCompletionMessageToolCall[] = [];
-            let textContent = "";
-            for (const block of msg.content as AnthropicContent[]) {
-              if (block.type === "text") textContent += block.text;
-              else if (block.type === "tool_use") {
-                const tu = block as Anthropic.ToolUseBlockParam;
-                toolCalls.push({ id: tu.id, type: "function", function: { name: tu.name, arguments: JSON.stringify(tu.input) } });
-              }
-            }
-            openaiMessages.push({
-              role: "assistant",
-              content: textContent || null,
-              ...(toolCalls.length > 0 ? { tool_calls: toolCalls } : {}),
-            } as OpenAI.ChatCompletionAssistantMessageParam);
-          }
-        }
-      }
-
-      const openaiTools = body.tools
-        ? (body.tools as Anthropic.Tool[]).map((t) => ({
-            type: "function" as const,
-            function: { name: t.name, description: t.description, parameters: t.input_schema },
-          }))
-        : undefined;
-      const openaiToolChoice = anthropicToolChoiceToOpenAI(body.tool_choice);
-      const maxTokens = body.max_tokens ?? 8192;
-
-      if (stream) {
-        startStream(res);
-        const keepalive = setInterval(() => {
-          try { res.write(": keepalive\n\n"); } catch { /* ignore */ }
-        }, 5000);
-        req.on("close", () => clearInterval(keepalive));
-        try {
-          const streamResp = await openaiClient.chat.completions.create({
-            model, messages: openaiMessages, stream: true, max_tokens: maxTokens,
-            ...(openaiTools ? { tools: openaiTools } : {}),
-            ...(openaiToolChoice ? { tool_choice: openaiToolChoice } : {}),
-          } as OpenAI.ChatCompletionCreateParamsStreaming);
-          for await (const chunk of streamResp) {
-            res.write(`data: ${JSON.stringify(chunk)}\n\n`);
-            flushRes(res);
-          }
-          res.write("data: [DONE]\n\n");
-        } finally {
-          clearInterval(keepalive);
-          res.end();
-        }
-      } else {
-        const response = await openaiClient.chat.completions.create({
-          model, messages: openaiMessages, stream: false, max_tokens: maxTokens,
-          ...(openaiTools ? { tools: openaiTools } : {}),
-          ...(openaiToolChoice ? { tool_choice: openaiToolChoice } : {}),
-        } as OpenAI.ChatCompletionCreateParamsNonStreaming);
-        res.json(response);
-      }
-
     } else {
-      res.status(400).json({
-        error: { message: `Model ${model} is not supported for the /v1/messages endpoint. Use /v1/chat/completions for Gemini and OpenRouter models.`, type: "invalid_request_error" },
-      });
+      const msg = await anthropicClient.messages.create(body as Anthropic.MessageCreateParamsNonStreaming);
+      res.json(msg);
     }
   } catch (err: unknown) {
-    const error = err as { status?: number; message?: string };
-    if (!res.headersSent) {
-      res.status(error.status ?? 500).json({
-        error: { message: error.message ?? "Internal error", type: "api_error" },
-      });
-    }
+    const error = err as { status?: number; message?: string; error?: { message?: string } };
+    const status = error.status ?? 500;
+    const message = error.error?.message ?? error.message ?? "Upstream request failed";
+    res.status(status).json({ error: { message, type: "api_error" } });
   }
 });
 
