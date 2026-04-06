@@ -76,7 +76,9 @@ function isOpenRouterModel(model: string): boolean {
 
 function verifyAuth(req: Request, res: Response): boolean {
   const auth = req.headers["authorization"] ?? "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  const bearerToken = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  const xApiKey = (req.headers["x-api-key"] as string) ?? "";
+  const token = bearerToken || xApiKey;
   if (!token || token !== process.env.PROXY_API_KEY) {
     res.status(401).json({
       error: { message: "Invalid or missing API key", type: "invalid_request_error", code: "invalid_api_key" },
@@ -87,6 +89,17 @@ function verifyAuth(req: Request, res: Response): boolean {
 }
 
 // ─── OpenAI ↔ Anthropic Converters ───────────────────────────────────────────
+
+function extractAnthropicHeaders(req: Request): Record<string, string> {
+  const headers: Record<string, string> = {};
+  const beta = req.headers["anthropic-beta"];
+  if (beta) headers["anthropic-beta"] = Array.isArray(beta) ? beta.join(",") : beta;
+  const version = req.headers["anthropic-version"];
+  if (version) headers["anthropic-version"] = Array.isArray(version) ? version[0] : version;
+  const sessionId = req.headers["x-claude-code-session-id"];
+  if (sessionId) headers["x-claude-code-session-id"] = Array.isArray(sessionId) ? sessionId[0] : sessionId;
+  return headers;
+}
 
 function openaiContentToAnthropic(
   content: OpenAI.ChatCompletionContentPart[],
@@ -136,7 +149,12 @@ function openaiMessagesToAnthropic(
     if (msg.role === "system") {
       if (system === undefined) {
         if (typeof msg.content === "string") {
-          system = msg.content;
+          const cc = (msg as Record<string, unknown>).cache_control;
+          if (cc) {
+            system = [{ type: "text", text: msg.content, cache_control: cc } as unknown as Anthropic.TextBlockParam];
+          } else {
+            system = msg.content;
+          }
         } else if (Array.isArray(msg.content)) {
           system = openaiContentToAnthropic(
             msg.content as OpenAI.ChatCompletionContentPart[],
@@ -200,11 +218,16 @@ function openaiMessagesToAnthropic(
 }
 
 function openaiToolsToAnthropic(tools: OpenAI.ChatCompletionTool[]): Anthropic.Tool[] {
-  return tools.map((t) => ({
-    name: t.function.name,
-    description: t.function.description,
-    input_schema: (t.function.parameters ?? { type: "object", properties: {} }) as Anthropic.Tool["input_schema"],
-  }));
+  return tools.map((t) => {
+    const tool: Anthropic.Tool & { cache_control?: unknown } = {
+      name: t.function.name,
+      description: t.function.description,
+      input_schema: (t.function.parameters ?? { type: "object", properties: {} }) as Anthropic.Tool["input_schema"],
+    };
+    const cc = (t as Record<string, unknown>).cache_control;
+    if (cc) tool.cache_control = cc;
+    return tool as Anthropic.Tool;
+  });
 }
 
 function anthropicToolChoiceToOpenAI(
@@ -230,9 +253,10 @@ function openaiToolChoiceToAnthropic(
   return undefined;
 }
 
-function anthropicResponseToOpenAI(msg: Anthropic.Message, model: string): OpenAI.ChatCompletion {
+function anthropicResponseToOpenAI(msg: Anthropic.Message, model: string): Record<string, unknown> {
   const toolCalls: OpenAI.ChatCompletionMessageToolCall[] = [];
   let textContent = "";
+  let thinkingContent = "";
 
   for (const block of msg.content) {
     if (block.type === "text") {
@@ -243,21 +267,25 @@ function anthropicResponseToOpenAI(msg: Anthropic.Message, model: string): OpenA
         type: "function",
         function: { name: block.name, arguments: JSON.stringify(block.input) },
       });
+    } else if (block.type === "thinking") {
+      thinkingContent += (block as unknown as { thinking: string }).thinking;
     }
+    // redacted_thinking blocks are intentionally skipped
   }
 
-  const finishReason: OpenAI.ChatCompletion.Choice["finish_reason"] =
+  const finishReason =
     msg.stop_reason === "tool_use"
       ? "tool_calls"
       : msg.stop_reason === "max_tokens"
       ? "length"
       : "stop";
 
-  const message: OpenAI.ChatCompletionMessage = {
+  const message: Record<string, unknown> = {
     role: "assistant",
     content: textContent || null,
     refusal: null,
     ...(toolCalls.length > 0 ? { tool_calls: toolCalls } : {}),
+    ...(thinkingContent ? { reasoning_content: thinkingContent } : {}),
   };
 
   return {
@@ -544,11 +572,22 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
         8192
       ) as number;
 
+      const thinking = (body as unknown as Record<string, unknown>).thinking as
+        | { type: string; budget_tokens?: number }
+        | undefined;
+      const clientHeaders = extractAnthropicHeaders(req);
+
+      // Anthropic: thinking enabled → tool_choice must be auto or none
+      const safeToolChoice = thinking && toolChoice
+        ? (toolChoice.type === "auto" || toolChoice.type === "none" ? toolChoice : { type: "auto" as const })
+        : toolChoice;
+
       const anthropicParams: Anthropic.MessageCreateParamsNonStreaming = {
         model, max_tokens: maxTokens, messages: anthropicMessages,
         ...(system !== undefined ? { system } : {}),
         ...(tools ? { tools } : {}),
-        ...(toolChoice ? { tool_choice: toolChoice } : {}),
+        ...(safeToolChoice ? { tool_choice: safeToolChoice } : {}),
+        ...(thinking ? { thinking } : {}),
       };
 
       if (stream) {
@@ -558,7 +597,10 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
         }, 5000);
         req.on("close", () => clearInterval(keepalive));
         try {
-          const streamResp = anthropicClient.messages.stream(anthropicParams as Anthropic.MessageStreamParams);
+          const streamResp = anthropicClient.messages.stream(
+            anthropicParams as Anthropic.MessageStreamParams,
+            { headers: clientHeaders },
+          );
           const baseId = `chatcmpl-${Date.now()}`;
 
           for await (const event of streamResp) {
@@ -576,6 +618,7 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
                   choices: [{ index: 0, delta: { tool_calls: [{ index: event.index, id: event.content_block.id, type: "function", function: { name: event.content_block.name, arguments: "" } }] }, finish_reason: null, logprobs: null }],
                 } as OpenAI.ChatCompletionChunk)}\n\n`);
               }
+              // thinking block start — no OpenAI delta needed, content arrives via thinking_delta
             } else if (event.type === "content_block_delta") {
               if (event.delta.type === "text_delta") {
                 res.write(`data: ${JSON.stringify({
@@ -589,7 +632,15 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
                   created: Math.floor(Date.now() / 1000), model,
                   choices: [{ index: 0, delta: { tool_calls: [{ index: event.index, function: { arguments: event.delta.partial_json } }] }, finish_reason: null, logprobs: null }],
                 } as OpenAI.ChatCompletionChunk)}\n\n`);
+              } else if (event.delta.type === "thinking_delta") {
+                const thinkingText = (event.delta as unknown as { thinking: string }).thinking;
+                res.write(`data: ${JSON.stringify({
+                  id: baseId, object: "chat.completion.chunk",
+                  created: Math.floor(Date.now() / 1000), model,
+                  choices: [{ index: 0, delta: { reasoning_content: thinkingText }, finish_reason: null, logprobs: null }],
+                })}\n\n`);
               }
+              // signature_delta — internal to Anthropic, skip for OpenAI format
             } else if (event.type === "message_delta") {
               const finishReason = event.delta.stop_reason === "tool_use" ? "tool_calls"
                 : event.delta.stop_reason === "max_tokens" ? "length" : "stop";
@@ -608,7 +659,7 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
         }
       } else {
         const msg = await anthropicClient.messages
-          .stream(anthropicParams as Anthropic.MessageStreamParams)
+          .stream(anthropicParams as Anthropic.MessageStreamParams, { headers: clientHeaders })
           .finalMessage();
         res.json(anthropicResponseToOpenAI(msg, model));
       }
@@ -625,10 +676,16 @@ router.post("/chat/completions", async (req: Request, res: Response) => {
 
       const geminiTools = body.tools ? openaiToolsToGemini(body.tools) : undefined;
 
+      // Thinking mode passthrough for Gemini
+      const thinking = (body as unknown as Record<string, unknown>).thinking as
+        | { type: string; budget_tokens?: number }
+        | undefined;
+
       const geminiConfig: Record<string, unknown> = {
         ...generationConfig,
         ...(systemInstruction ? { systemInstruction } : {}),
         ...(geminiTools ? { tools: geminiTools } : {}),
+        ...(thinking?.type === "enabled" ? { thinkingConfig: { thinkingBudget: thinking.budget_tokens ?? 10000 } } : {}),
       };
 
       const geminiModel = geminiClient.models;
@@ -757,6 +814,7 @@ router.post("/messages", async (req: Request, res: Response) => {
     if (isAnthropicModel(model)) {
       const { stream: _s, ...rest } = body;
       const params = rest as Anthropic.MessageCreateParamsNonStreaming;
+      const clientHeaders = extractAnthropicHeaders(req);
 
       if (stream) {
         startStream(res);
@@ -765,7 +823,10 @@ router.post("/messages", async (req: Request, res: Response) => {
         }, 5000);
         req.on("close", () => clearInterval(keepalive));
         try {
-          const streamResp = anthropicClient.messages.stream(params as Anthropic.MessageStreamParams);
+          const streamResp = anthropicClient.messages.stream(
+            params as Anthropic.MessageStreamParams,
+            { headers: clientHeaders },
+          );
           for await (const event of streamResp) {
             res.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
             flushRes(res);
@@ -776,7 +837,7 @@ router.post("/messages", async (req: Request, res: Response) => {
         }
       } else {
         const msg = await anthropicClient.messages
-          .stream(params as Anthropic.MessageStreamParams)
+          .stream(params as Anthropic.MessageStreamParams, { headers: clientHeaders })
           .finalMessage();
         res.json(msg);
       }

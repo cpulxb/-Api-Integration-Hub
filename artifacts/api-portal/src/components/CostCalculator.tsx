@@ -3,6 +3,7 @@ import { Calculator } from "lucide-react";
 import { useApp } from "../contexts/AppContext";
 import { useInView } from "../hooks/useInView";
 import { MODEL_PRICING } from "../constants/pricing";
+import { ModelSelect } from "./ModelSelect";
 
 const MODEL_GROUPS = [
   {
@@ -55,21 +56,13 @@ export function CostCalculator() {
         <div className="card-body" aria-labelledby="calc-title">
           <div className="calc-grid">
             <div>
-              <label htmlFor="calc-model" className="field-label">{t.calculator.model}</label>
-              <select
-                id="calc-model"
-                className="field-input"
+              <label className="field-label">{t.calculator.model}</label>
+              <ModelSelect
                 value={model}
-                onChange={(e) => setModel(e.target.value)}
-              >
-                {MODEL_GROUPS.map((g) => (
-                  <optgroup key={g.label} label={g.label}>
-                    {g.models.map((m) => (
-                      <option key={m} value={m}>{m}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
+                onChange={setModel}
+                groups={MODEL_GROUPS}
+                ariaLabel={t.calculator.model}
+              />
             </div>
             <div>
               <label htmlFor="calc-calls" className="field-label">{t.calculator.dailyCalls}</label>

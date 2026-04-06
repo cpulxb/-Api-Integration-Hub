@@ -52,7 +52,7 @@ export function CodeExamples({ baseUrl }: { baseUrl: string }) {
     <div ref={ref} className={`section fade-in-up${inView ? " visible" : ""}`}>
       <div className="card">
         <div className="card-head">
-          <div className="card-icon" style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}>
+          <div className="card-icon" style={{ background: "var(--bg-card2)", border: "1px solid var(--border)" }}>
             <Terminal size={16} style={{ color: "var(--text-2)" }} strokeWidth={2} />
           </div>
           <span className="card-title">{t.code.title}</span>

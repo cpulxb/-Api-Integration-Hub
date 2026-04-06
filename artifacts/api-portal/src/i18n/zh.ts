@@ -7,7 +7,10 @@ export const zh = {
     langLabel: "中",
     langFull: "中文",
     mainNav: "主导航",
-    home: "AI Proxy 首页",
+    home: "首页",
+    playground: "Playground",
+    models: "模型",
+    docs: "文档",
     switchLang: "切换语言为英文",
     switchLangTitle: "Switch to English",
   },
@@ -20,6 +23,9 @@ export const zh = {
     statsModels: "可用模型",
     statsProtocols: "提供商",
     statsConcurrent: "并发请求",
+    statsAvailability: "服务可用性",
+    ctaStart: "开始使用",
+    ctaDocs: "查看文档",
   },
   connection: {
     title: "接入配置",
@@ -95,6 +101,13 @@ export const zh = {
     outputTokens: "输出",
     errorPrefix: "请求失败：",
     ms: "ms",
+    newChat: "新对话",
+    welcome: "开始与 AI 对话",
+    welcomeSub: "选择模型，输入消息，体验流式回复",
+    examplePrompts: ["解释量子计算的基本原理", "用 Python 写一个快速排序", "翻译这段话为英文"],
+    copy: "复制",
+    copied: "已复制",
+    stopGeneration: "停止生成",
   },
   calculator: {
     title: "费用估算",
@@ -130,6 +143,14 @@ export const zh = {
   },
   footer: {
     powered: "由 Replit AI Integrations 驱动 · 无需 OpenAI / Anthropic / Google API Key",
+  },
+  features: {
+    dualProtocol: "双协议兼容",
+    dualProtocolDesc: "OpenAI Chat Completions 与 Anthropic Messages 格式自动双向转换，一个端点适配所有客户端。",
+    streaming: "流式输出",
+    streamingDesc: "SSE 实时流式响应，支持 thinking delta 和 tool call 增量，5s keepalive 心跳保活。",
+    toolCalling: "完整工具调用",
+    toolCallingDesc: "Function calling 全链路支持：定义、选择、调用、结果回传，跨提供商无缝切换。",
   },
 };
 

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Link, useLocation } from "wouter";
 import { Sun, Moon, Globe } from "lucide-react";
 import { useApp } from "../contexts/AppContext";
 import { LogoIcon, LogoText } from "./Logo";
@@ -12,18 +13,43 @@ export function Header({ health }: HeaderProps) {
   const { dark, setDark, locale, setLocale, t } = useApp();
   const [statusOpen, setStatusOpen] = useState(false);
   const statusBtnRef = useRef<HTMLButtonElement>(null);
+  const [location] = useLocation();
 
   const statusText =
     health === "ok" ? t.nav.statusOk :
     health === "error" ? t.nav.statusError :
     t.nav.statusChecking;
 
+  const navItems = [
+    { path: "/", label: t.nav.home },
+    { path: "/playground", label: t.nav.playground },
+    { path: "/models", label: t.nav.models },
+    { path: "/docs", label: t.nav.docs },
+  ];
+
+  const isActive = (path: string) => {
+    if (path === "/") return location === "/";
+    return location.startsWith(path);
+  };
+
   return (
     <nav className="nav" role="navigation" aria-label={t.nav.mainNav}>
-      <a className="nav-logo" href="/" aria-label={t.nav.home}>
+      <Link className="nav-logo" href="/" aria-label={t.nav.home}>
         <LogoIcon size={36} />
         <LogoText />
-      </a>
+      </Link>
+
+      <div className="nav-links">
+        {navItems.map((item) => (
+          <Link
+            key={item.path}
+            href={item.path}
+            className={`nav-link${isActive(item.path) ? " nav-link--active" : ""}`}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </div>
 
       <div className="nav-right">
         <button
@@ -32,7 +58,6 @@ export function Header({ health }: HeaderProps) {
           onClick={() => setStatusOpen((o) => !o)}
           aria-label={statusText}
           aria-expanded={statusOpen}
-          style={{ cursor: "pointer", background: "none", border: "none", padding: 0 }}
         >
           <div className="status-pill-inner">
             <span className={`status-dot ${health}`} aria-hidden="true" />
@@ -46,10 +71,8 @@ export function Header({ health }: HeaderProps) {
           aria-label={t.nav.switchLang}
           title={t.nav.switchLangTitle}
         >
-          <Globe size={14} strokeWidth={2} />
-          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.02em" }}>
-            {t.nav.langLabel}
-          </span>
+          <Globe size={15} strokeWidth={2} />
+          <span>{t.nav.langLabel}</span>
         </button>
 
         <button

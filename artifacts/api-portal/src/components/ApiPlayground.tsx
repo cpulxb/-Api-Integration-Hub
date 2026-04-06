@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { Send, Eye, EyeOff, Zap } from "lucide-react";
 import { useApp } from "../contexts/AppContext";
 import { useInView } from "../hooks/useInView";
+import { ModelSelect } from "./ModelSelect";
 
 const MODEL_GROUPS = [
   {
@@ -147,23 +148,15 @@ export function ApiPlayground() {
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "240px 1fr", gap: 12, marginBottom: 14 }}>
+          <div className="playground-form-grid">
             <div>
-              <label htmlFor="pg-model" className="field-label">{t.playground.modelLabel}</label>
-              <select
-                id="pg-model"
-                className="field-input"
+              <label className="field-label">{t.playground.modelLabel}</label>
+              <ModelSelect
                 value={model}
-                onChange={(e) => setModel(e.target.value)}
-              >
-                {MODEL_GROUPS.map((g) => (
-                  <optgroup key={g.label} label={g.label}>
-                    {g.models.map((m) => (
-                      <option key={m} value={m}>{m}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
+                onChange={setModel}
+                groups={MODEL_GROUPS}
+                ariaLabel={t.playground.modelLabel}
+              />
             </div>
             <div>
               <label htmlFor="pg-message" className="field-label">{t.playground.messageLabel}</label>
